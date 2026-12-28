@@ -42,6 +42,8 @@ var quiz_active := false
 var background_music: AudioStreamPlayer
 var music_button: Button
 var music_enabled := true
+var village_npcs: Array[Node3D] = []
+var npc_idle_clock := 0.0
 const CULTURE_QUIZ := [
  {"q":"ما اسم اللباس المغربي النسائي المعروف بتطريزه وحزامه؟","a":["القفطان","السلهام","الجابادور"],"correct":0,"why":"القفطان من أشهر الألبسة التقليدية المغربية."},
  {"q":"بماذا يتميز الزليج المغربي؟","a":["قطع خزفية هندسية","نسيج من الصوف","حفر على الخشب"],"correct":0,"why":"الزليج يتكون من قطع خزفية صغيرة تشكل زخارف هندسية."},
@@ -107,6 +109,7 @@ func _start_original_music() -> void:
 func _process(delta: float) -> void:
  _update_camera(delta)
  _find_nearby_object()
+ _animate_village_npcs(delta)
 
 func _physics_process(delta: float) -> void:
  if not is_instance_valid(player): return
@@ -262,6 +265,7 @@ func _build_village_people() -> void:
   root.name = "VillageCharacter_"+str(i)
   root.position = positions[i]
   world_root.add_child(root)
+  village_npcs.append(root)
   var fabric := StandardMaterial3D.new()
   fabric.albedo_color = colors[i]
   fabric.roughness = 0.82
@@ -343,6 +347,21 @@ func _build_village_people() -> void:
   area.set_meta("npc_name",names[i])
   area.set_meta("npc_talk",talks[i])
   world_root.add_child(area)
+
+
+func _animate_village_npcs(delta: float) -> void:
+ npc_idle_clock += delta
+ for i in range(village_npcs.size()):
+  var npc := village_npcs[i]
+  if not is_instance_valid(npc):
+   continue
+  var phase := npc_idle_clock*1.15+float(i)*1.9
+  npc.position.y = sin(phase)*0.035
+  npc.rotation.y = sin(phase*0.42)*0.10
+  if npc.get_child_count() > 0:
+   var body := npc.get_child(0) as Node3D
+   if body != null:
+    body.rotation.z = sin(phase*0.8)*0.025
 
 func _make_box(label: String,pos: Vector3,size: Vector3,tint: Color,collision: bool=false) -> Node3D:
  var body: Node3D = StaticBody3D.new() if collision else MeshInstance3D.new()
