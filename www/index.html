@@ -12,6 +12,7 @@
 <main class="wrap">
 <div class="top"><div class="pill" id="level">المستوى 1</div><div class="pill">⭐ <b id="points">0</b> نقطة</div><div class="pill">🎁 <b id="gifts">0</b> هدية</div></div>
 <section class="card" id="daily"><h3 style="margin:0 0 6px">🌸 تحدي اليوم</h3><p style="margin:0 0 10px">ارجعي كل يوم لتحصلي على هدية يومية وتزيدي رصيدك.</p><div class="small" id="daily-status">هدية اليوم: 50 نقطة</div><button class="primary" id="daily-claim">الحصول على هدية اليوم 🎁</button></section>
+<section class="card" id="character-age"><h3 style="margin:0 0 6px">👧 عمر الشخصية</h3><p class="small">اختاري الفئة العمرية للشخصية. جميع الشخصيات طفلات ومراهقات صغيرات، بتصميم لطيف وملابس محتشمة.</p><div class="choices"><button class="choice active" data-age="8-10">🌷 من 8 إلى 10 سنوات</button><button class="choice" data-age="11-14">🌸 من 11 إلى 14 سنة</button></div><p class="small" id="age-note">شخصية طفلة بملامح مرحة وتناسب عمرها.</p></section>
 <section class="card" id="occasions"><h3 style="margin:0 0 8px">🎊 مناسبات مغربية</h3><p class="small">اختاري أجواء المناسبة لتشاهدي ألوان وتنسيقات تناسبها.</p><div class="choices"><button class="choice active" data-theme="wedding">💍 عرس مغربي</button><button class="choice" data-theme="ramadan">🌙 رمضان</button><button class="choice" data-theme="eid">✨ العيد</button></div><p id="occasion-note" class="small">ألوان فاخرة ولمسات ذهبية لإطلالة العروس.</p></section>
 <section class="card" id="contest"><h3 style="margin:0 0 6px">🏆 مسابقة التنسيق اليومية</h3><p style="margin:0 0 8px">تحدي اليوم: اختاري <b>الجلابة</b> باللون <b>الأخضر</b>، ثم اضغطي على زر التحقق.</p><div class="small" id="contest-status">الجائزة: 100 نقطة وهدية عند النجاح.</div><button class="primary" id="contest-check">تحققي من إطلالتي 🏆</button></section>
 <section class="card" id="saved-looks"><h3 style="margin:0 0 8px">📸 معرض إطلالاتي</h3><p class="small">احتفظي بأجمل تنسيقاتك وارجعي إليها وقتما بغيتي.</p><button class="primary" id="save-look">حفظ الإطلالة الحالية</button><div id="saved-list" class="choices" style="margin-top:10px"></div></section>
@@ -30,10 +31,10 @@ window.THREE=THREE;
 const outfits=[["القفطان","👗",0],["التكشيطة","👘",0],["الجلابة","🥻",0],["القفطان المطرز","👗",0],["اللباس الصحراوي","🧕",0],["قفطان فاسي فاخر","👑",250],["تكشيطة مطرزة","💃",400],["ملحفة صحراوية","🧣",600],["قفطان مكناس الملكي","👑",750],["قفطان رِباطي","✨",850],["تكشيطة العروس","💍",950],["جلابة مطرزة","🪡",1050],["قفطان أمازيغي","ⵣ",1200],["ملحفة زرقاء","🌌",1350],["قفطان زمردي","💚",1500],["تكشيطة ذهبية","🌟",1650],["جلابة شتوية","🧥",1800],["قفطان أندلسي","🌺",2000],["لباس صحراوي فاخر","🏜️",2200],["قفطان ملكي أسود","🖤",2500]];
 const colors=["#a51f4b","#176b58","#244b91","#d8a83e","#762653","#eee1d2","#101820","#c45b32","#7c3f8c","#d96c9d","#5d8caa","#b5a642","#493323","#d9d0c4"];
 const colorNames=["أحمر","أخضر","أزرق","ذهبي","بنفسجي","عاجي","أسود ملكي","نحاسي","موف","وردي","أزرق سماوي","زيتوني","بني","فضي"];
-let level=1,points=0,gifts=0,chosen=0,color=0,accessory=0,hairstyle=0,hairColor=0,skinColor=0,ratingScore=0,done=false,unlocked=[0,1,2,3,4],screen="game",lastDaily="",lastContest="",occasion="wedding",savedLooks=[],zellijChoices=[];
+let level=1,points=0,gifts=0,chosen=0,color=0,accessory=0,hairstyle=0,hairColor=0,skinColor=0,ageGroup="8-10",ratingScore=0,done=false,unlocked=[0,1,2,3,4],screen="game",lastDaily="",lastContest="",occasion="wedding",savedLooks=[],zellijChoices=[];
 const $=id=>document.getElementById(id);
-function saveProgress(){try{localStorage.setItem("malouka-progress",JSON.stringify({level,points,gifts,chosen,color,accessory,hairstyle,hairColor,skinColor,ratingScore,unlocked,done,screen,lastDaily,lastContest,occasion,savedLooks}));}catch(e){}}
-function loadProgress(){try{const p=JSON.parse(localStorage.getItem("malouka-progress")||"null");if(p){level=Math.max(1,Number(p.level)||1);points=Math.max(0,Number(p.points)||0);gifts=Math.max(0,Number(p.gifts)||0);chosen=Math.min(outfits.length-1,Math.max(0,Number(p.chosen)||0));color=Math.min(colors.length-1,Math.max(0,Number(p.color)||0));accessory=Math.min(3,Math.max(0,Number(p.accessory)||0));hairstyle=Math.min(3,Math.max(0,Number(p.hairstyle)||0));hairColor=Math.min(4,Math.max(0,Number(p.hairColor)||0));skinColor=Math.min(4,Math.max(0,Number(p.skinColor)||0));ratingScore=Math.min(100,Math.max(0,Number(p.ratingScore)||0));if(Array.isArray(p.savedLooks))savedLooks=p.savedLooks.slice(0,6).filter(x=>x&&Number.isInteger(x.chosen)&&x.chosen>=0&&x.chosen<outfits.length&&Number.isInteger(x.color)&&x.color>=0&&x.color<colors.length);if(Array.isArray(p.unlocked))unlocked=[...new Set([0,1,2,3,4,...p.unlocked.filter(n=>Number.isInteger(n)&&n>=0&&n<outfits.length)])];done=p.done===true;screen=["game","reward","puzzle"].includes(p.screen)?p.screen:"game";lastDaily=typeof p.lastDaily==="string"?p.lastDaily:"";lastContest=typeof p.lastContest==="string"?p.lastContest:"";occasion=["wedding","ramadan","eid"].includes(p.occasion)?p.occasion:"wedding";}}catch(e){}}
+function saveProgress(){try{localStorage.setItem("malouka-progress",JSON.stringify({level,points,gifts,chosen,color,accessory,hairstyle,hairColor,skinColor,ageGroup,ratingScore,unlocked,done,screen,lastDaily,lastContest,occasion,savedLooks}));}catch(e){}}
+function loadProgress(){try{const p=JSON.parse(localStorage.getItem("malouka-progress")||"null");if(p){level=Math.max(1,Number(p.level)||1);points=Math.max(0,Number(p.points)||0);gifts=Math.max(0,Number(p.gifts)||0);chosen=Math.min(outfits.length-1,Math.max(0,Number(p.chosen)||0));color=Math.min(colors.length-1,Math.max(0,Number(p.color)||0));accessory=Math.min(3,Math.max(0,Number(p.accessory)||0));hairstyle=Math.min(3,Math.max(0,Number(p.hairstyle)||0));hairColor=Math.min(4,Math.max(0,Number(p.hairColor)||0));skinColor=Math.min(4,Math.max(0,Number(p.skinColor)||0));ageGroup=p.ageGroup==="11-14"?"11-14":"8-10";ratingScore=Math.min(100,Math.max(0,Number(p.ratingScore)||0));if(Array.isArray(p.savedLooks))savedLooks=p.savedLooks.slice(0,6).filter(x=>x&&Number.isInteger(x.chosen)&&x.chosen>=0&&x.chosen<outfits.length&&Number.isInteger(x.color)&&x.color>=0&&x.color<colors.length);if(Array.isArray(p.unlocked))unlocked=[...new Set([0,1,2,3,4,...p.unlocked.filter(n=>Number.isInteger(n)&&n>=0&&n<outfits.length)])];done=p.done===true;screen=["game","reward","puzzle"].includes(p.screen)?p.screen:"game";lastDaily=typeof p.lastDaily==="string"?p.lastDaily:"";lastContest=typeof p.lastContest==="string"?p.lastContest:"";occasion=["wedding","ramadan","eid"].includes(p.occasion)?p.occasion:"wedding";}}catch(e){}}
 loadProgress();
 function updateOccasion(){const themes={wedding:"ألوان فاخرة ولمسات ذهبية لإطلالة العروس.",ramadan:"ألوان هادئة وزخارف أنيقة لأمسيات رمضان.",eid:"ألوان مشرقة وإطلالات مبهجة لفرحة العيد."};document.querySelectorAll("[data-theme]").forEach(b=>b.classList.toggle("active",b.dataset.theme===occasion));$("occasion-note").textContent=themes[occasion];}
 document.querySelectorAll("[data-theme]").forEach(b=>b.onclick=()=>{occasion=b.dataset.theme;updateOccasion();saveProgress();});
@@ -99,7 +100,7 @@ function init3D(){
  const skinMat=mat(0xe5b99b,0,.58),hairMat=mat(0x39232c,0,.72),gold=goldMat,dressMat=mat(colors[color],.2,.32);
  const sphere=(parent,x,y,z,sx,sy,sz,m)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;parent.add(o);return o;};
  const cyl=(parent,x,y,z,rt,rb,h,m,seg=32)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o;};
- const torso=new THREE.Group();model3d.add(torso);
+ const torso=new THREE.Group();model3d.add(torso);avatarParts.torso=torso;
  // Face, neck and expressive features
  sphere(torso,0,1.45,.02,.39,.49,.33,skinMat);sphere(torso,-.405,1.45,.02,.075,.12,.08,skinMat);sphere(torso,.405,1.45,.02,.075,.12,.08,skinMat);
  cyl(torso,0,.94,0,.13,.14,.34,skinMat);
@@ -129,7 +130,7 @@ function init3D(){
  for(let i=0;i<5;i++){const spike=new THREE.Mesh(new THREE.ConeGeometry(.065,.23,5),gold);const x=(i-2)*.115;spike.position.set(x,2.12-Math.abs(i-2)*.025,.01);crown.add(spike);}
  const scarf=new THREE.Mesh(new THREE.SphereGeometry(.48,32,20,0,Math.PI*2,0,Math.PI*.52),mat(0x176b58,.08,.55));scarf.position.set(0,1.77,-.12);scarf.visible=false;torso.add(scarf);
  const earrings=[];for(const x of [-.39,.39]){const e=new THREE.Mesh(new THREE.TorusGeometry(.07,.018,8,20),gold);e.position.set(x,1.29,.08);torso.add(e);earrings.push(e);}
- avatarParts={skin:skinMat,hair:hairMat,gown,dress:dressMat,belt,frontTrim,embroidery,crown,scarf,earrings,sleeveL,sleeveR,longHair,bun,braid1,braid2};
+ avatarParts={skin:skinMat,hair:hairMat,gown,dress:dressMat,belt,frontTrim,embroidery,crown,scarf,earrings,sleeveL,sleeveR,longHair,bun,braid1,braid2,torso};
  // Gentle ornamental halo behind the model
  const halo=new THREE.Mesh(new THREE.TorusGeometry(1.55,.018,8,96),gold);halo.position.set(0,.2,-1.05);scene3d.add(halo);
  const resize=()=>{if(!host.clientWidth)return;camera3d.aspect=host.clientWidth/Math.max(1,host.clientHeight);camera3d.updateProjectionMatrix();renderer3d.setSize(host.clientWidth,host.clientHeight)};
@@ -147,9 +148,14 @@ function update3DAvatar(){
  u.longHair.visible=hairstyle===1;u.bun.visible=hairstyle===2;u.braid1.visible=hairstyle===3;u.braid2.visible=hairstyle===3;
  u.crown.visible=accessory===1;u.earrings.forEach(e=>e.visible=accessory===2);u.scarf.visible=accessory===3;
  u.belt.visible=chosen!==2;u.frontTrim.visible=true;
+ // Child-safe age styling: compact proportions for ages 8–10, slightly taller for ages 11–14.
+ if(u.torso){const k=ageGroup==="8-10"?.94:1;u.torso.scale.set(k,k,k);}
+ // Keep the caftan modest: full-length skirt, covered shoulders and long sleeves.
+ u.sleeveL.scale.y=1;u.sleeveR.scale.y=1;
  if(chosen===1){u.gown.scale.set(1.08,1,1.08);u.belt.scale.set(1.08,1,1.08);}
  else if(chosen===2){u.gown.scale.set(.94,1,1);u.belt.visible=false;}
  else {u.gown.scale.set(1,1,1);u.belt.scale.set(1,1,1);}
+ if(u.scarf)u.scarf.visible=accessory===3;
  if(chosen===3){u.dress.color.set(colors[color]);u.gown.material.roughness=.48;}
  else u.gown.material.roughness=.32;
 }
