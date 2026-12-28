@@ -16,17 +16,17 @@
 <div class="controls"><h3>خزانة الأزياء المغربية</h3><div class="choices" id="clothes"></div><h3 style="margin-top:16px">لون القفطان</h3><div class="swatches" id="colors"></div><div class="small" id="hint">اختاري الزي واللون لإكمال التحدي.</div><button class="primary" id="finish">اعتماد الإطلالة ✨</button></div></div>
 </section>
 <section class="card hidden" id="reward"><div class="reward">🎁</div><h2 style="text-align:center">أحسنتِ! ربحتِ هدية</h2><p style="text-align:center" id="gifttext"></p><button class="primary" id="next">الانتقال إلى المستوى التالي</button></section>
-<section class="card hidden" id="puzzle"><h2>🧩 لغز الزليج المغربي</h2><p>رتّبي قطع الزليج لتكملي النقش التقليدي.</p><div class="tiles" id="tiles"></div><button class="primary" id="solve">إكمال اللغز والحصول على مكافأة</button></section>
+<section class="card hidden" id="puzzle"><h2>🧩 لغز الزليج المغربي</h2><p>اختاري قطع الزليج الثماني لإكمال النقش التقليدي والحصول على المكافأة.</p><div class="tiles" id="tiles"></div><button class="primary" id="solve">إكمال اللغز والحصول على مكافأة</button></section>
 <div class="footer">MALOUKA · لعبة الأزياء المغربية<br>✨ تقدمكِ محفوظ تلقائياً على هذا الجهاز</div>
 </main>
 <script>
 const outfits=[["القفطان","👗",0],["التكشيطة","👘",0],["الجلابة","🥻",0],["القفطان المطرز","👗",0],["اللباس الصحراوي","🧕",0],["قفطان فاسي فاخر","👑",250],["تكشيطة مطرزة","💃",400],["ملحفة صحراوية","🧣",600]];
 const colors=["#a51f4b","#176b58","#244b91","#d8a83e","#762653","#eee1d2"];
 const colorNames=["أحمر","أخضر","أزرق","ذهبي","بنفسجي","عاجي"];
-let level=1,points=0,gifts=0,chosen=0,color=0,done=false,unlocked=[0,1,2,3,4];
+let level=1,points=0,gifts=0,chosen=0,color=0,done=false,unlocked=[0,1,2,3,4],screen="game";
 const $=id=>document.getElementById(id);
-function saveProgress(){try{localStorage.setItem("malouka-progress",JSON.stringify({level,points,gifts,chosen,color,unlocked}));}catch(e){}}
-function loadProgress(){try{const p=JSON.parse(localStorage.getItem("malouka-progress")||"null");if(p){level=Math.max(1,Number(p.level)||1);points=Math.max(0,Number(p.points)||0);gifts=Math.max(0,Number(p.gifts)||0);chosen=Math.min(outfits.length-1,Math.max(0,Number(p.chosen)||0));color=Math.min(colors.length-1,Math.max(0,Number(p.color)||0));if(Array.isArray(p.unlocked))unlocked=[...new Set([0,1,2,3,4,...p.unlocked.filter(n=>Number.isInteger(n)&&n>=0&&n<outfits.length)])];}}catch(e){}}
+function saveProgress(){try{localStorage.setItem("malouka-progress",JSON.stringify({level,points,gifts,chosen,color,unlocked,done,screen}));}catch(e){}}
+function loadProgress(){try{const p=JSON.parse(localStorage.getItem("malouka-progress")||"null");if(p){level=Math.max(1,Number(p.level)||1);points=Math.max(0,Number(p.points)||0);gifts=Math.max(0,Number(p.gifts)||0);chosen=Math.min(outfits.length-1,Math.max(0,Number(p.chosen)||0));color=Math.min(colors.length-1,Math.max(0,Number(p.color)||0));if(Array.isArray(p.unlocked))unlocked=[...new Set([0,1,2,3,4,...p.unlocked.filter(n=>Number.isInteger(n)&&n>=0&&n<outfits.length)])];done=p.done===true;screen=["game","reward","puzzle"].includes(p.screen)?p.screen:"game";}}catch(e){}}
 loadProgress();
 function render(){ $("level").textContent="المستوى "+level;$("points").textContent=points;$("gifts").textContent=gifts;
 $("clothes").innerHTML=outfits.map((o,i)=>{const open=unlocked.includes(i);return '<button class="choice '+(i===chosen?'active':'')+'" data-i="'+i+'">'+(open?o[0]+' '+o[1]:'🔒 '+o[0]+' · '+o[2]+' نقطة')+'</button>';}).join('');
@@ -36,9 +36,11 @@ $("colors").innerHTML=colors.map((c,i)=>'<button class="swatch" aria-label="'+co
 document.querySelectorAll(".swatch").forEach(b=>b.onclick=()=>{color=+b.dataset.i;render()});
 saveProgress();
 }
-$("finish").onclick=()=>{if(done)return;done=true;points+=100;gifts++;$("game").classList.add("hidden");$("reward").classList.remove("hidden");$("gifttext").textContent="حصلتِ على 100 نقطة وهدية: "+["تاج ذهبي 👑","حزام مجوهرات 💎","إكسسوار تقليدي ✨","حقيبة مطرزة 👜"][(level-1)%4];$("points").textContent=points;$("gifts").textContent=gifts;saveProgress();};
-$("next").onclick=()=>{level++;done=false;$("reward").classList.add("hidden");if(level%3===0){$("puzzle").classList.remove("hidden");makeTiles()}else{$("game").classList.remove("hidden");render()}$("level").textContent="المستوى "+level;saveProgress();};
-function makeTiles(){const symbols=["✦","❖","✧","✿","✥","✧","❖","✦"];$("tiles").innerHTML=symbols.map((s,i)=>'<button class="tile" data-i="'+i+'">'+s+'</button>').join('');document.querySelectorAll(".tile").forEach(b=>b.onclick=()=>b.classList.toggle("done"));}
-$("solve").onclick=()=>{$("puzzle").classList.add("hidden");points+=150;$("points").textContent=points;saveProgress();$("game").classList.remove("hidden");render();};
+$("finish").onclick=()=>{if(done)return;done=true;points+=100;gifts++;screen="reward";$("game").classList.add("hidden");$("reward").classList.remove("hidden");$("gifttext").textContent="حصلتِ على 100 نقطة وهدية: "+["تاج ذهبي 👑","حزام مجوهرات 💎","إكسسوار تقليدي ✨","حقيبة مطرزة 👜"][(level-1)%4];$("points").textContent=points;$("gifts").textContent=gifts;saveProgress();};
+$("next").onclick=()=>{level++;done=false;$("reward").classList.add("hidden");if(level%3===0){screen="puzzle";$("puzzle").classList.remove("hidden");makeTiles()}else{screen="game";$("game").classList.remove("hidden");render()}$("level").textContent="المستوى "+level;saveProgress();};
+function makeTiles(){const symbols=["✦","❖","✧","✿","✥","✧","❖","✦"];$("tiles").innerHTML=symbols.map((s,i)=>'<button class="tile" data-i="'+i+'">'+s+'</button>').join('');document.querySelectorAll(".tile").forEach(b=>b.onclick=()=>{b.classList.toggle("done");$("hint").textContent="قطع الزليج المختارة: "+document.querySelectorAll(".tile.done").length+" من 8";});}
+$("solve").onclick=()=>{if(document.querySelectorAll(".tile.done").length!==8){alert("اختاري قطع الزليج الثماني أولاً.");return;}screen="game";$("puzzle").classList.add("hidden");points+=150;$("points").textContent=points;saveProgress();$("game").classList.remove("hidden");render();};
 render();
+if(screen==="reward"&&done){$("game").classList.add("hidden");$("reward").classList.remove("hidden");$("gifttext").textContent="الهدية محفوظة! حصلتِ على 100 نقطة.";}
+else if(screen==="puzzle"){ $("game").classList.add("hidden");$("puzzle").classList.remove("hidden");makeTiles(); }
 </script></body></html>
