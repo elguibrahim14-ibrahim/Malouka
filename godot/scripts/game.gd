@@ -33,6 +33,18 @@ var right_leg: Node3D
 var left_arm: Node3D
 var right_arm: Node3D
 var walk_phase := 0.0
+var quiz_panel: PanelContainer
+var quiz_label: Label
+var quiz_buttons: Array[Button] = []
+var quiz_index := 0
+var quiz_score := 0
+var quiz_active := false
+const CULTURE_QUIZ := [
+ {"q":"ما اسم اللباس المغربي النسائي المعروف بتطريزه وحزامه؟","a":["القفطان","السلهام","الجابادور"],"correct":0,"why":"القفطان من أشهر الألبسة التقليدية المغربية."},
+ {"q":"بماذا يتميز الزليج المغربي؟","a":["قطع خزفية هندسية","نسيج من الصوف","حفر على الخشب"],"correct":0,"why":"الزليج يتكون من قطع خزفية صغيرة تشكل زخارف هندسية."},
+ {"q":"ما اسم الحزام الذي يزين غالباً التكشيطة؟","a":["المضمة","البلغة","العمامة"],"correct":0,"why":"المضمة حزام تقليدي يبرز جمال التكشيطة."},
+ {"q":"أي مدينة مغربية تشتهر بصناعة الزليج؟","a":["فاس","الداخلة","الحسيمة"],"correct":0,"why":"فاس من أشهر مراكز صناعة الزليج المغربي."}
+]
 
 func _ready() -> void:
  _load_progress()
@@ -624,6 +636,46 @@ func _build_interface() -> void:
  interact_button.add_theme_color_override("font_color",Color(1,0.96,0.82))
  interact_button.pressed.connect(_interact)
  layer.add_child(interact_button)
+
+ # Cultural knowledge challenge panel, shown only when an NPC starts a quiz.
+ quiz_panel = PanelContainer.new()
+ quiz_panel.visible = false
+ quiz_panel.position = Vector2(max(24.0,(screen.x-560.0)/2.0),max(150.0,(screen.y-330.0)/2.0))
+ quiz_panel.custom_minimum_size = Vector2(560,330)
+ var quiz_style := StyleBoxFlat.new()
+ quiz_style.bg_color = Color(0.035,0.075,0.085,0.97)
+ quiz_style.border_color = Color(0.91,0.70,0.36,1)
+ quiz_style.set_border_width_all(3)
+ quiz_style.set_corner_radius_all(18)
+ quiz_style.content_margin_left = 22
+ quiz_style.content_margin_right = 22
+ quiz_style.content_margin_top = 18
+ quiz_style.content_margin_bottom = 18
+ quiz_panel.add_theme_stylebox_override("panel",quiz_style)
+ layer.add_child(quiz_panel)
+ var quiz_column := VBoxContainer.new()
+ quiz_column.add_theme_constant_override("separation",12)
+ quiz_panel.add_child(quiz_column)
+ var quiz_title := Label.new()
+ quiz_title.text = "تحدي الثقافة المغربية"
+ quiz_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ quiz_title.add_theme_color_override("font_color",Color(0.98,0.83,0.55))
+ quiz_title.add_theme_font_size_override("font_size",23)
+ quiz_column.add_child(quiz_title)
+ quiz_label = Label.new()
+ quiz_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ quiz_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ quiz_label.add_theme_color_override("font_color",Color(1,0.97,0.88))
+ quiz_label.add_theme_font_size_override("font_size",19)
+ quiz_column.add_child(quiz_label)
+ for i in range(3):
+  var answer_button := Button.new()
+  answer_button.custom_minimum_size = Vector2(0,48)
+  answer_button.add_theme_font_size_override("font_size",17)
+  answer_button.add_theme_color_override("font_color",Color(1,0.96,0.82))
+  answer_button.pressed.connect(_answer_quiz.bind(i))
+  quiz_column.add_child(answer_button)
+  quiz_buttons.append(answer_button)
  var help := Label.new()
  help.text = "حرّك العصا للاستكشاف  •  اسحب الشاشة لتدوير الكاميرا"
  help.position = Vector2(210,screen.y-42)
@@ -709,6 +761,54 @@ func _interact() -> void:
  _save_progress()
  _update_progress()
  _show_hint("اكتشاف جديد: "+data.name+"\n"+data.description+"\nأحسنت! حصلت على نجمة تراثية.")
+
+func _start_quiz() -> void:
+ quiz_index = 0
+ quiz_score = 0
+ quiz_active = true
+ move_vector = Vector2.ZERO
+ joystick_active = false
+ quiz_panel.visible = true
+ _show_quiz_question()
+
+func _show_quiz_question() -> void:
+ if quiz_index >= CULTURE_QUIZ.size():
+  quiz_label.text = "انتهى التحدي! نتيجتك: %d من %d\\n%s" % [quiz_score,CULTURE_QUIZ.size(),"أحسنتِ يا بطلة التراث!" if quiz_score >= 3 else "تعلمي أكثر وحاولي من جديد!"]
+  for button in quiz_buttons:
+   button.visible = false
+  var finish := Button.new()
+  finish.text = "إنهاء التحدي"
+  finish.custom_minimum_size = Vector2(0,48)
+  finish.pressed.connect(_close_quiz)
+  quiz_panel.get_child(0).add_child(finish)
+  return
+ var item: Dictionary = CULTURE_QUIZ[quiz_index]
+ quiz_label.text = "السؤال %d / %d\\n%s" % [quiz_index+1,CULTURE_QUIZ.size(),item.q]
+ for i in range(quiz_buttons.size()):
+  quiz_buttons[i].visible = true
+  quiz_buttons[i].text = item.a[i]
+
+func _answer_quiz(answer: int) -> void:
+ if not quiz_active or quiz_index >= CULTURE_QUIZ.size():
+  return
+ var item: Dictionary = CULTURE_QUIZ[quiz_index]
+ if answer == int(item.correct):
+  quiz_score += 1
+  _show_hint("إجابة صحيحة! "+item.why)
+ else:
+  _show_hint("حاولي مرة أخرى في تحدٍ قادم. "+item.why)
+ quiz_index += 1
+ _show_quiz_question()
+
+func _close_quiz() -> void:
+ quiz_active = false
+ quiz_panel.visible = false
+ for child in quiz_panel.get_child(0).get_children():
+  if child is Button and child not in quiz_buttons:
+   child.queue_free()
+ for button in quiz_buttons:
+  button.visible = true
+ _show_hint("يمكنك مواصلة استكشاف القرية ومراحل اللباس والزليج.")
 
 func _update_progress() -> void:
  progress_label.text = "الاكتشافات: %d / %d     النجوم: %d" % [discoveries,HERITAGE.size(),discoveries]
