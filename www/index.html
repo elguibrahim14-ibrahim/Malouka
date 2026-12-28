@@ -221,6 +221,15 @@ function init3D(){
  const archCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(-2.15,1.05,-2.5),new THREE.Vector3(-1.95,1.95,-2.5),new THREE.Vector3(-1.2,2.25,-2.5),new THREE.Vector3(0,2.3,-2.5),new THREE.Vector3(1.2,2.25,-2.5),new THREE.Vector3(1.95,1.95,-2.5),new THREE.Vector3(2.15,1.05,-2.5)]);
  decor.add(new THREE.Mesh(new THREE.TubeGeometry(archCurve,48,.105,12,false),archMat));
  for(const x of [-2.7,2.7]){const lamp=new THREE.Group();lamp.position.set(x,.15,-1.9);const body=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,.43,6),goldMat);lamp.add(body);const glow=new THREE.PointLight(0xffc76b,9,3);glow.position.y=-.2;lamp.add(glow);decor.add(lamp);}
+ // Extra handcrafted Moroccan zellij panels in the riad backdrop.
+ const wallMat=mat(0x9a6d70,.08,.82),wall=new THREE.Mesh(new THREE.BoxGeometry(5.7,3.15,.12),wallMat);wall.position.set(0,.05,-3.35);decor.add(wall);
+ const panelColors=[0x176b58,0xd8a83e,0x762653,0xf4e8dc,0x2e5871];
+ for(let row=0;row<5;row++)for(let col=0;col<9;col++){
+  const tile=new THREE.Mesh(new THREE.OctahedronGeometry(.19,0),mat(panelColors[(row*3+col*2)%panelColors.length],.22,.38));
+  tile.scale.set(1,.72,.24);tile.position.set(-2.25+col*.56,-1.05+row*.54,-3.25);tile.rotation.z=Math.PI/4;decor.add(tile);
+  const pin=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),goldMat);pin.position.set(tile.position.x,tile.position.y,-3.18);decor.add(pin);
+ }
+ for(const x of [-2.85,2.85]){const pot=new THREE.Mesh(new THREE.CylinderGeometry(.18,.13,.28,16),mat(0x9b4f35,0,.8));pot.position.set(x,-1.9,-1.65);decor.add(pot);for(let k=0;k<5;k++){const leaf=new THREE.Mesh(new THREE.SphereGeometry(.12,12,10),mat(0x286b48,0,.8));leaf.scale.set(.55,1.8,.55);leaf.position.set(x+(k-2)*.09,-1.55+Math.abs(k-2)*.035,-1.65);leaf.rotation.z=(k-2)*.22;decor.add(leaf);}}
  model3d=new THREE.Group();scene3d.add(model3d);
  const skinMat=mat(0xe5b99b,0,.58),hairMat=mat(0x39232c,0,.72),gold=goldMat,dressMat=mat(colors[color],.2,.32);
  const sphere=(parent,x,y,z,sx,sy,sz,m)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;parent.add(o);return o;};
