@@ -131,8 +131,24 @@ function init3D(){
  const crown=new THREE.Group();torso.add(crown);const crownBase=new THREE.Mesh(new THREE.TorusGeometry(.29,.035,10,40),gold);crownBase.position.y=1.99;crown.add(crownBase);
  for(let i=0;i<5;i++){const spike=new THREE.Mesh(new THREE.ConeGeometry(.065,.23,5),gold);const x=(i-2)*.115;spike.position.set(x,2.12-Math.abs(i-2)*.025,.01);crown.add(spike);}
  const scarf=new THREE.Mesh(new THREE.SphereGeometry(.48,32,20,0,Math.PI*2,0,Math.PI*.52),mat(0x176b58,.08,.55));scarf.position.set(0,1.77,-.12);scarf.visible=false;torso.add(scarf);
+ // Distinct modest garment layers: takchita overskirt, djellaba hood and Saharan wrap.
+ const outerMat=mat(0xd8b66a,.28,.48);
+ const outerLayer=new THREE.Group();torso.add(outerLayer);
+ for(const side of [-1,1]){
+  const panel=new THREE.Mesh(new THREE.BoxGeometry(.34,1.72,.075),outerMat);
+  panel.position.set(side*.34,-.48,.39);panel.rotation.z=side*-.10;panel.castShadow=true;outerLayer.add(panel);
+  const edge=new THREE.Mesh(new THREE.BoxGeometry(.025,1.7,.025),gold);
+  edge.position.set(side*.49,-.48,.445);outerLayer.add(edge);
+ }
+ outerLayer.visible=false;
+ const hood=sphere(torso,0,1.88,-.30,.43,.43,.25,mat(0x176b58,.04,.72));hood.visible=false;
+ const saharaWrap=new THREE.Mesh(new THREE.TorusGeometry(.48,.16,16,48),mat(0xc48a55,.04,.82));
+ saharaWrap.position.set(0,.82,-.02);saharaWrap.rotation.x=Math.PI/2.7;saharaWrap.scale.set(1.05,.72,1);saharaWrap.visible=false;torso.add(saharaWrap);
+ const hemDecor=new THREE.Group();torso.add(hemDecor);
+ for(let j=0;j<12;j++){const bead=sphere(hemDecor,Math.sin(j*Math.PI/6)*.72,-1.72,.05+Math.cos(j*Math.PI/6)*.18,.035,.045,.025,gold);bead.rotation.z=j*Math.PI/6;}
+
  const earrings=[];for(const x of [-.39,.39]){const e=new THREE.Mesh(new THREE.TorusGeometry(.07,.018,8,20),gold);e.position.set(x,1.29,.08);torso.add(e);earrings.push(e);}
- avatarParts={skin:skinMat,hair:hairMat,gown,dress:dressMat,belt,frontTrim,embroidery,crown,scarf,earrings,sleeveL,sleeveR,longHair,bun,braid1,braid2,torso};
+ avatarParts={skin:skinMat,hair:hairMat,gown,dress:dressMat,belt,frontTrim,embroidery,crown,scarf,earrings,sleeveL,sleeveR,longHair,bun,braid1,braid2,torso,outerLayer,hood,saharaWrap,hemDecor};
  // Gentle ornamental halo behind the model
  const halo=new THREE.Mesh(new THREE.TorusGeometry(1.55,.018,8,96),gold);halo.position.set(0,.2,-1.05);scene3d.add(halo);
  const resize=()=>{if(!host.clientWidth)return;camera3d.aspect=host.clientWidth/Math.max(1,host.clientHeight);camera3d.updateProjectionMatrix();renderer3d.setSize(host.clientWidth,host.clientHeight)};
@@ -150,6 +166,12 @@ function update3DAvatar(){
  u.longHair.visible=hairstyle===1;u.bun.visible=hairstyle===2;u.braid1.visible=hairstyle===3;u.braid2.visible=hairstyle===3;
  u.crown.visible=accessory===1;u.earrings.forEach(e=>e.visible=accessory===2);u.scarf.visible=accessory===3;
  u.belt.visible=chosen!==2;u.frontTrim.visible=true;
+ // Outfit-specific silhouettes and cultural details.
+ if(u.outerLayer)u.outerLayer.visible=[1,6,10,15,17].includes(chosen);
+ if(u.hood)u.hood.visible=[2,11,16].includes(chosen);
+ if(u.saharaWrap)u.saharaWrap.visible=[4,7,13,18].includes(chosen);
+ if(u.hemDecor)u.hemDecor.visible=[3,5,6,8,9,10,12,14,15,17,19].includes(chosen);
+ if(u.outerLayer)u.outerLayer.children.forEach(o=>{if(o.material&&o.material!==gold)o.material.color.set(colors[color]);});
  // Child-safe age styling: compact proportions for ages 8–10, slightly taller for ages 11–14.
  if(u.torso){const k=ageGroup==="8-10"?.94:1;u.torso.scale.set(k,k,k);}
  // Keep the caftan modest: full-length skirt, covered shoulders and long sleeves.
