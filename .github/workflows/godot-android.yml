@@ -66,6 +66,16 @@ jobs:
           chmod +x "$GODOT_BIN"
           "$GODOT_BIN" --headless --editor --path godot --import --quit
 
+      - name: Validate GDScript before export
+        run: |
+          GODOT_BIN=$(find "$HOME/godot" -maxdepth 1 -type f -name 'Godot_*' | head -n 1)
+          set -o pipefail
+          "$GODOT_BIN" --headless --editor --path godot --quit 2>&1 | tee /tmp/godot-validation.log
+          if grep -Eq 'SCRIPT ERROR: Parse Error|Failed to load script' /tmp/godot-validation.log; then
+            echo "GDScript validation failed; refusing to export a broken game."
+            exit 1
+          fi
+
       - name: Configure signing path
         run: sed -i "s|__DEBUG_KEYSTORE__|$RUNNER_TEMP/malouka-debug.keystore|" godot/export_presets.cfg
 
