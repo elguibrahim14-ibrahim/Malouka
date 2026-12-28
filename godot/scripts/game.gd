@@ -93,7 +93,7 @@ func _start_original_music() -> void:
   var airy := sin(TAU*(note_frequency*0.5)*t)*0.018
   var pulse_envelope := exp(-beat_position*8.0)
   var soft_percussion := sin(TAU*72.0*beat_position)*pulse_envelope*0.012
-  var sample_value := clamp(pluck+pad+airy+soft_percussion,-0.85,0.85)
+  var sample_value: float = clampf(pluck+pad+airy+soft_percussion,-0.85,0.85)
   pcm.encode_s16(i*2,int(sample_value*30000.0))
  wav.data = pcm
  background_music = AudioStreamPlayer.new()
@@ -705,8 +705,8 @@ func _build_interface() -> void:
  # Cultural knowledge challenge panel, shown only when an NPC starts a quiz.
  quiz_panel = PanelContainer.new()
  quiz_panel.visible = false
- var quiz_width := min(560.0,screen.x-32.0)
- var quiz_height := min(390.0,screen.y-48.0)
+ var quiz_width: float = minf(560.0,screen.x-32.0)
+ var quiz_height: float = minf(390.0,screen.y-48.0)
  quiz_panel.position = Vector2((screen.x-quiz_width)/2.0,(screen.y-quiz_height)/2.0)
  quiz_panel.custom_minimum_size = Vector2(quiz_width,quiz_height)
  var quiz_style := StyleBoxFlat.new()
