@@ -643,8 +643,10 @@ func _build_interface() -> void:
  # Cultural knowledge challenge panel, shown only when an NPC starts a quiz.
  quiz_panel = PanelContainer.new()
  quiz_panel.visible = false
- quiz_panel.position = Vector2(max(24.0,(screen.x-560.0)/2.0),max(150.0,(screen.y-330.0)/2.0))
- quiz_panel.custom_minimum_size = Vector2(560,330)
+ var quiz_width := min(560.0,screen.x-32.0)
+ var quiz_height := min(390.0,screen.y-48.0)
+ quiz_panel.position = Vector2((screen.x-quiz_width)/2.0,(screen.y-quiz_height)/2.0)
+ quiz_panel.custom_minimum_size = Vector2(quiz_width,quiz_height)
  var quiz_style := StyleBoxFlat.new()
  quiz_style.bg_color = Color(0.035,0.075,0.085,0.97)
  quiz_style.border_color = Color(0.91,0.70,0.36,1)
@@ -669,12 +671,12 @@ func _build_interface() -> void:
  quiz_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
  quiz_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
  quiz_label.add_theme_color_override("font_color",Color(1,0.97,0.88))
- quiz_label.add_theme_font_size_override("font_size",19)
+ quiz_label.add_theme_font_size_override("font_size",17)
  quiz_column.add_child(quiz_label)
  for i in range(3):
   var answer_button := Button.new()
-  answer_button.custom_minimum_size = Vector2(0,48)
-  answer_button.add_theme_font_size_override("font_size",17)
+  answer_button.custom_minimum_size = Vector2(0,42)
+  answer_button.add_theme_font_size_override("font_size",15)
   answer_button.add_theme_color_override("font_color",Color(1,0.96,0.82))
   answer_button.pressed.connect(_answer_quiz.bind(i))
   quiz_column.add_child(answer_button)
