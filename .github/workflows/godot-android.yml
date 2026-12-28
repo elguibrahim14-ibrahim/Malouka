@@ -70,7 +70,7 @@ jobs:
           echo "=== Java ==="
           java -version
           echo "=== Godot editor settings ==="
-          cat "$HOME/.config/godot/editor_settings-4.tres"
+          cat "$HOME/.config/godot/editor_settings-4.4.tres"
           echo "=== Export preset ==="
           cat godot/export_presets.cfg
           echo "=== Verbose export diagnostics ==="
