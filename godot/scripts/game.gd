@@ -1,5 +1,53 @@
 extends Node3D
 
+class MoroccanBrandSplash extends Control:
+ func _draw() -> void:
+  var s := size
+  draw_rect(Rect2(Vector2.ZERO,s),Color(0.025,0.075,0.085,1.0),true)
+  var gold := Color(0.91,0.72,0.39)
+  var teal := Color(0.10,0.38,0.39)
+  var cream := Color(0.94,0.85,0.66)
+  # Interlocking diamond zellij border around the full screen.
+  var step := 34.0
+  var x := 12.0
+  while x < s.x-12.0:
+   for y in [12.0,s.y-12.0]:
+    var center := Vector2(x,y)
+    draw_colored_polygon(PackedVector2Array([center+Vector2(0,-13),center+Vector2(13,0),center+Vector2(0,13),center+Vector2(-13,0)]),teal)
+    draw_colored_polygon(PackedVector2Array([center+Vector2(0,-6),center+Vector2(6,0),center+Vector2(0,6),center+Vector2(-6,0)]),gold)
+   x += step
+  var y := 12.0
+  while y < s.y-12.0:
+   for xx in [12.0,s.x-12.0]:
+    var center := Vector2(xx,y)
+    draw_colored_polygon(PackedVector2Array([center+Vector2(0,-13),center+Vector2(13,0),center+Vector2(0,13),center+Vector2(-13,0)]),teal)
+    draw_colored_polygon(PackedVector2Array([center+Vector2(0,-6),center+Vector2(6,0),center+Vector2(0,6),center+Vector2(-6,0)]),gold)
+   y += step
+  # Stylized Moroccan bridal crown: high central point, stepped arches and jewels.
+  var cx := s.x*0.5
+  var cy := s.y*0.27
+  var crown := PackedVector2Array([
+   Vector2(cx-112,cy+44),Vector2(cx-94,cy-12),Vector2(cx-55,cy+15),
+   Vector2(cx-28,cy-62),Vector2(cx,cy-25),Vector2(cx+28,cy-62),
+   Vector2(cx+55,cy+15),Vector2(cx+94,cy-12),Vector2(cx+112,cy+44)
+  ])
+  draw_colored_polygon(crown,gold)
+  draw_rect(Rect2(cx-112,cy+39,224,18),gold,true)
+  draw_rect(Rect2(cx-98,cy+59,196,7),cream,true)
+  for jewel_x in [-82.0,-42.0,0.0,42.0,82.0]:
+   var p := Vector2(cx+jewel_x,cy+27.0)
+   draw_colored_polygon(PackedVector2Array([p+Vector2(0,-9),p+Vector2(8,0),p+Vector2(0,9),p+Vector2(-8,0)]),Color(0.12,0.48,0.49))
+  draw_colored_polygon(PackedVector2Array([Vector2(cx,cy-50),Vector2(cx+10,cy-34),Vector2(cx,cy-18),Vector2(cx-10,cy-34)]),Color(0.67,0.16,0.25))
+  # Decorative zellij medallion behind the wordmark.
+  var med := Vector2(cx,s.y*0.57)
+  for angle_i in range(8):
+   var a := TAU*float(angle_i)/8.0
+   var p := med+Vector2(cos(a),sin(a))*76.0
+   draw_colored_polygon(PackedVector2Array([p+Vector2(0,-18),p+Vector2(18,0),p+Vector2(0,18),p+Vector2(-18,0)]),teal if angle_i%2==0 else Color(0.52,0.17,0.20))
+  draw_colored_polygon(PackedVector2Array([med+Vector2(0,-48),med+Vector2(48,0),med+Vector2(0,48),med+Vector2(-48,0)]),gold)
+  draw_colored_polygon(PackedVector2Array([med+Vector2(0,-31),med+Vector2(31,0),med+Vector2(0,31),med+Vector2(-31,0)]),Color(0.035,0.10,0.12))
+  queue_redraw()
+
 const SAVE_PATH := "user://malouka_progress.cfg"
 const WALK_SPEED := 5.0
 const INTERACT_DISTANCE := 3.2
@@ -64,6 +112,7 @@ func _ready() -> void:
  _build_world()
  _build_player()
  _build_interface()
+ _show_brand_splash()
  _start_original_music()
  _update_progress()
  _show_hint("استكشف الساحة واقترب من المعالم لاكتشاف التراث المغربي.")
@@ -74,6 +123,42 @@ func _cycle_outfit() -> void:
  if is_instance_valid(outfit_button):
   outfit_button.text = "اللباس: "+OUTFIT_NAMES[outfit_index]
  _show_hint("ملوكة ترتدي الآن: "+OUTFIT_NAMES[outfit_index]+".")
+
+func _show_brand_splash() -> void:
+ var layer := CanvasLayer.new()
+ layer.layer = 30
+ add_child(layer)
+ var splash := MoroccanBrandSplash.new()
+ splash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+ splash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ layer.add_child(splash)
+ var title := Label.new()
+ title.text = "MALOUKA.MR"
+ title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+ title.add_theme_font_size_override("font_size",34)
+ title.add_theme_color_override("font_color",Color(0.98,0.86,0.63))
+ title.anchor_left = 0.1
+ title.anchor_right = 0.9
+ title.anchor_top = 0.68
+ title.anchor_bottom = 0.78
+ splash.add_child(title)
+ var subtitle := Label.new()
+ subtitle.text = "رحلة في التراث المغربي"
+ subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ subtitle.add_theme_font_size_override("font_size",19)
+ subtitle.add_theme_color_override("font_color",Color(0.90,0.84,0.70))
+ subtitle.anchor_left = 0.1
+ subtitle.anchor_right = 0.9
+ subtitle.anchor_top = 0.78
+ subtitle.anchor_bottom = 0.86
+ splash.add_child(subtitle)
+ var tween := create_tween()
+ tween.tween_interval(3.0)
+ tween.tween_property(splash,"modulate:a",0.0,0.8)
+ tween.parallel().tween_property(title,"modulate:a",0.0,0.8)
+ tween.parallel().tween_property(subtitle,"modulate:a",0.0,0.8)
+ tween.tween_callback(layer.queue_free)
 
 func _toggle_music() -> void:
  music_enabled = not music_enabled
