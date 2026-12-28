@@ -34,10 +34,11 @@ document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{chosen=+b.dataset
 $("outfit").textContent=outfits[chosen][1];$("outfit").style.filter="drop-shadow(0 4px 4px "+colors[color]+")";
 $("colors").innerHTML=colors.map((c,i)=>'<button class="swatch" aria-label="'+colorNames[i]+'" style="background:'+c+';outline:'+(i===color?'2px solid #762653':'none')+'" data-i="'+i+'"></button>').join('');
 document.querySelectorAll(".swatch").forEach(b=>b.onclick=()=>{color=+b.dataset.i;render()});
+saveProgress();
 }
 $("finish").onclick=()=>{if(done)return;done=true;points+=100;gifts++;$("game").classList.add("hidden");$("reward").classList.remove("hidden");$("gifttext").textContent="حصلتِ على 100 نقطة وهدية: "+["تاج ذهبي 👑","حزام مجوهرات 💎","إكسسوار تقليدي ✨","حقيبة مطرزة 👜"][(level-1)%4];$("points").textContent=points;$("gifts").textContent=gifts;saveProgress();};
 $("next").onclick=()=>{level++;done=false;$("reward").classList.add("hidden");if(level%3===0){$("puzzle").classList.remove("hidden");makeTiles()}else{$("game").classList.remove("hidden");render()}$("level").textContent="المستوى "+level;saveProgress();};
 function makeTiles(){const symbols=["✦","❖","✧","✿","✥","✧","❖","✦"];$("tiles").innerHTML=symbols.map((s,i)=>'<button class="tile" data-i="'+i+'">'+s+'</button>').join('');document.querySelectorAll(".tile").forEach(b=>b.onclick=()=>b.classList.toggle("done"));}
-$("solve").onclick=()=>{$("puzzle").classList.add("hidden");points+=150;$("points").textContent=points;$("game").classList.remove("hidden");render();};
+$("solve").onclick=()=>{$("puzzle").classList.add("hidden");points+=150;$("points").textContent=points;saveProgress();$("game").classList.remove("hidden");render();};
 render();
 </script></body></html>
