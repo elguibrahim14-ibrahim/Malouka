@@ -40,6 +40,8 @@ var quiz_index := 0
 var quiz_score := 0
 var quiz_active := false
 var background_music: AudioStreamPlayer
+var music_button: Button
+var music_enabled := true
 const CULTURE_QUIZ := [
  {"q":"ما اسم اللباس المغربي النسائي المعروف بتطريزه وحزامه؟","a":["القفطان","السلهام","الجابادور"],"correct":0,"why":"القفطان من أشهر الألبسة التقليدية المغربية."},
  {"q":"بماذا يتميز الزليج المغربي؟","a":["قطع خزفية هندسية","نسيج من الصوف","حفر على الخشب"],"correct":0,"why":"الزليج يتكون من قطع خزفية صغيرة تشكل زخارف هندسية."},
@@ -58,6 +60,13 @@ func _ready() -> void:
  _start_original_music()
  _update_progress()
  _show_hint("استكشف الساحة واقترب من المعالم لاكتشاف التراث المغربي.")
+func _toggle_music() -> void:
+ music_enabled = not music_enabled
+ if is_instance_valid(background_music):
+  background_music.volume_db = -10.0 if music_enabled else -80.0
+ if is_instance_valid(music_button):
+  music_button.text = "♫ الموسيقى: تعمل" if music_enabled else "♫ الموسيقى: متوقفة"
+
 func _start_original_music() -> void:
  # Original gentle Moroccan-inspired music, synthesized in-game.
  var sample_rate := 22050
@@ -677,6 +686,21 @@ func _build_interface() -> void:
  interact_button.add_theme_color_override("font_color",Color(1,0.96,0.82))
  interact_button.pressed.connect(_interact)
  layer.add_child(interact_button)
+ music_button = Button.new()
+ music_button.text = "♫ الموسيقى: تعمل"
+ music_button.position = Vector2(safe_margin,screen.y-94)
+ music_button.size = Vector2(180,54)
+ music_button.add_theme_font_size_override("font_size",15)
+ music_button.add_theme_color_override("font_color",Color(1,0.96,0.82))
+ var music_style := StyleBoxFlat.new()
+ music_style.bg_color = Color(0.035,0.075,0.085,0.84)
+ music_style.border_color = Color(0.78,0.62,0.34,0.95)
+ music_style.set_border_width_all(2)
+ music_style.set_corner_radius_all(12)
+ music_button.add_theme_stylebox_override("normal",music_style)
+ music_button.add_theme_stylebox_override("pressed",music_style)
+ music_button.pressed.connect(_toggle_music)
+ layer.add_child(music_button)
 
  # Cultural knowledge challenge panel, shown only when an NPC starts a quiz.
  quiz_panel = PanelContainer.new()
