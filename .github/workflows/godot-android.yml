@@ -62,6 +62,20 @@ jobs:
       - name: Configure signing path
         run: sed -i "s|__DEBUG_KEYSTORE__|$RUNNER_TEMP/malouka-debug.keystore|" godot/export_presets.cfg
 
+      - name: Diagnose Android export preset
+        run: |
+          GODOT_BIN=$(find "$HOME/godot" -maxdepth 1 -type f -name 'Godot_*' | head -n 1)
+          echo "=== Android SDK ==="
+          ls -la "$ANDROID_HOME"
+          echo "=== Java ==="
+          java -version
+          echo "=== Godot editor settings ==="
+          cat "$HOME/.config/godot/editor_settings-4.tres"
+          echo "=== Export preset ==="
+          cat godot/export_presets.cfg
+          echo "=== Verbose export diagnostics ==="
+          "$GODOT_BIN" --headless --verbose --path godot --export-debug "Android" "$GITHUB_WORKSPACE/build/MALOUKA-diagnostic.apk" || true
+
       - name: Export Android APK
         run: |
           GODOT_BIN=$(find "$HOME/godot" -maxdepth 1 -type f -name 'Godot_*' | head -n 1)
