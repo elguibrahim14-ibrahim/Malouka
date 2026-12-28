@@ -298,8 +298,8 @@ func _build_riad_details() -> void:
  # Four arcaded corners frame the central courtyard.
  for side in [-1.0,1.0]:
   for depth in [-1.0,1.0]:
-   var x := side*10.8
-   var z := depth*10.8
+   var x: float = float(side)*10.8
+   var z: float = float(depth)*10.8
    _make_box("Riad arcade column",Vector3(x,2.05,z),Vector3(0.62,4.1,0.62),Color(0.80,0.68,0.52))
    _make_cylinder("Column capital",Vector3(x,4.18,z),0.48,0.22,Color(0.16,0.38,0.38))
    _make_cylinder("Column base",Vector3(x,0.28,z),0.48,0.28,Color(0.16,0.38,0.38))
