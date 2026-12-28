@@ -44,6 +44,11 @@ var music_button: Button
 var music_enabled := true
 var village_npcs: Array[Node3D] = []
 var npc_idle_clock := 0.0
+var player_robe_material: StandardMaterial3D
+var outfit_index := 0
+var outfit_button: Button
+const OUTFIT_COLORS := [Color(0.10,0.34,0.42),Color(0.48,0.12,0.24),Color(0.78,0.62,0.35),Color(0.18,0.30,0.48)]
+const OUTFIT_NAMES := ["قفطان أخضر","تكشيطة حمراء","قفطان ذهبي","لباس أزرق"]
 const CULTURE_QUIZ := [
  {"q":"ما اسم اللباس المغربي النسائي المعروف بتطريزه وحزامه؟","a":["القفطان","السلهام","الجابادور"],"correct":0,"why":"القفطان من أشهر الألبسة التقليدية المغربية."},
  {"q":"بماذا يتميز الزليج المغربي؟","a":["قطع خزفية هندسية","نسيج من الصوف","حفر على الخشب"],"correct":0,"why":"الزليج يتكون من قطع خزفية صغيرة تشكل زخارف هندسية."},
@@ -62,6 +67,14 @@ func _ready() -> void:
  _start_original_music()
  _update_progress()
  _show_hint("استكشف الساحة واقترب من المعالم لاكتشاف التراث المغربي.")
+func _cycle_outfit() -> void:
+ outfit_index = (outfit_index+1)%OUTFIT_COLORS.size()
+ if is_instance_valid(player_robe_material):
+  player_robe_material.albedo_color = OUTFIT_COLORS[outfit_index]
+ if is_instance_valid(outfit_button):
+  outfit_button.text = "اللباس: "+OUTFIT_NAMES[outfit_index]
+ _show_hint("ملوكة ترتدي الآن: "+OUTFIT_NAMES[outfit_index]+".")
+
 func _toggle_music() -> void:
  music_enabled = not music_enabled
  if is_instance_valid(background_music):
@@ -475,8 +488,9 @@ func _build_player() -> void:
  player.position = Vector3(0,0.2,8)
  add_child(player)
  var robe := StandardMaterial3D.new()
- robe.albedo_color = Color(0.10,0.34,0.42)
+ robe.albedo_color = OUTFIT_COLORS[0]
  robe.roughness = 0.88
+ player_robe_material = robe
  var trim := StandardMaterial3D.new()
  trim.albedo_color = Color(0.91,0.70,0.37)
  trim.metallic = 0.22
@@ -801,6 +815,21 @@ func _build_interface() -> void:
  music_button.add_theme_stylebox_override("pressed",music_style)
  music_button.pressed.connect(_toggle_music)
  layer.add_child(music_button)
+ outfit_button = Button.new()
+ outfit_button.text = "اللباس: "+OUTFIT_NAMES[0]
+ outfit_button.position = Vector2(safe_margin+194.0,screen.y-94.0)
+ outfit_button.size = Vector2(190,54)
+ outfit_button.add_theme_font_size_override("font_size",14)
+ outfit_button.add_theme_color_override("font_color",Color(1,0.96,0.82))
+ var outfit_style := StyleBoxFlat.new()
+ outfit_style.bg_color = Color(0.035,0.075,0.085,0.84)
+ outfit_style.border_color = Color(0.78,0.62,0.34,0.95)
+ outfit_style.set_border_width_all(2)
+ outfit_style.set_corner_radius_all(12)
+ outfit_button.add_theme_stylebox_override("normal",outfit_style)
+ outfit_button.add_theme_stylebox_override("pressed",outfit_style)
+ outfit_button.pressed.connect(_cycle_outfit)
+ layer.add_child(outfit_button)
 
  # Cultural knowledge challenge panel, shown only when an NPC starts a quiz.
  quiz_panel = PanelContainer.new()
