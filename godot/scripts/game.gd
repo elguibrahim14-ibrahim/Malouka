@@ -90,6 +90,11 @@ func _build_world() -> void:
  sun.rotation_degrees = Vector3(-48,-32,0)
  sun.light_energy = 1.25
  sun.shadow_enabled = true
+ sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+ sun.directional_shadow_max_distance = 45.0
+ sun.shadow_bias = 0.035
+ sun.shadow_normal_bias = 1.6
+ sun.shadow_blur = 2.0
  add_child(sun)
  _make_box("Courtyard floor",Vector3(0,-0.3,0),Vector3(26,0.6,26),Color(0.72,0.59,0.42),true)
  _make_box("North riad wall",Vector3(0,3,-13),Vector3(26,6,0.7),Color(0.82,0.72,0.57),true)
@@ -139,6 +144,7 @@ func _make_cylinder(label: String,pos: Vector3,radius: float,height: float,tint:
  mat.roughness = 0.4
  mesh.material = mat
  node.mesh = mesh
+ node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
  world_root.add_child(node)
  return node
 
@@ -225,6 +231,7 @@ func _build_player() -> void:
  torso.mesh = torso_mesh
  torso.position.y = 1.05
  torso.material_override = robe
+ torso.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
  player.add_child(torso)
  var belt := MeshInstance3D.new()
  var belt_mesh := CylinderMesh.new()
@@ -234,6 +241,7 @@ func _build_player() -> void:
  belt.mesh = belt_mesh
  belt.position.y = 0.88
  belt.material_override = trim
+ belt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
  player.add_child(belt)
  var head := MeshInstance3D.new()
  var head_mesh := SphereMesh.new()
@@ -242,6 +250,7 @@ func _build_player() -> void:
  head.mesh = head_mesh
  head.position = Vector3(0,1.82,0)
  head.material_override = skin
+ head.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
  player.add_child(head)
  left_arm = _make_limb("Left sleeve",Vector3(-0.43,1.40,0),0.14,0.72,robe)
  right_arm = _make_limb("Right sleeve",Vector3(0.43,1.40,0),0.14,0.72,robe)
@@ -272,6 +281,7 @@ func _make_limb(label: String,pos: Vector3,radius: float,height: float,material:
  visual.mesh = mesh
  visual.position.y = -height*0.34
  visual.material_override = material
+ visual.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
  pivot.add_child(visual)
  return pivot
 
