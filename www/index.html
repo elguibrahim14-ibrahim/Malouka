@@ -22,7 +22,7 @@
 <div class="controls"><h3>خزانة الأزياء المغربية</h3><div class="choices" id="clothes"></div><h3 style="margin-top:16px">لون القفطان</h3><div class="swatches" id="colors"></div><h3 style="margin-top:14px">الإكسسوارات المغربية</h3><div class="choices" id="accessories"></div><h3 style="margin-top:14px">تسريحة الشعر</h3><div class="choices" id="hairstyles"></div><h3 style="margin-top:14px">لون الشعر</h3><div class="swatches" id="hair-colors"></div><h3 style="margin-top:14px">لون البشرة</h3><div class="swatches" id="skin-colors"></div><div class="small" id="hint">اختاري الزي واللون والإكسسوار لإكمال الإطلالة.</div><button class="primary" id="finish">اعتماد الإطلالة ✨</button></div></div>
 </section>
 <section class="card hidden" id="reward"><div class="reward">🎁</div><h2 style="text-align:center">أحسنتِ! ربحتِ هدية</h2><p style="text-align:center" id="gifttext"></p><div id="rating-result" style="text-align:center;background:#fff7e6;border-radius:14px;padding:12px;margin:12px 0;font-weight:800"></div><button class="primary" id="next">الانتقال إلى المستوى التالي</button></section>
-<section class="card hidden" id="puzzle"><h2>🧩 مراحل الزليج المغربي</h2><p id="zellij-instructions">ركّبي النقش باتباع الترتيب المطلوب.</p><div class="small" id="zellij-stage"></div><p class="small">اختاري قطعة من الأسفل، دوّريها إذا احتاجت، ثم اضغطي على الخانة المناسبة.</p><div id="zellij-board" class="tiles"></div><div class="small" id="zellij-progress">الخانات المكتملة: 0</div><div class="tiles" id="tiles"></div><button class="primary" id="rotate-piece">تدوير القطعة ↻</button><button class="primary" id="reset-zellij">إعادة المحاولة</button><button class="primary" id="solve">التحقق من النقش</button></section>
+<section class="card hidden" id="puzzle"><h2>🧩 مراحل الزليج المغربي</h2><p id="zellij-instructions">ركّبي النقش باتباع الترتيب المطلوب.</p><div class="small" id="zellij-stage"></div><div id="zellij-3d-wall" aria-label="جدار زليج مغربي ثلاثي الأبعاد" style="height:230px;margin:12px 0;border-radius:14px;overflow:hidden;background:linear-gradient(145deg,#e7d8c4,#b69b7a);border:5px ridge #b58a58;box-shadow:inset 0 0 22px #51351d66"></div><p class="small">اختاري قطعة من الأسفل، دوّريها إذا احتاجت، ثم اضغطي على الخانة المناسبة. شاهدي كيف تتثبت القطع على الجدار أمامك.</p><div id="zellij-board" class="tiles"></div><div class="small" id="zellij-progress">الخانات المكتملة: 0</div><div class="tiles" id="tiles"></div><button class="primary" id="rotate-piece">تدوير القطعة ↻</button><button class="primary" id="reset-zellij">إعادة المحاولة</button><button class="primary" id="solve">التحقق من النقش</button></section>
 <div class="footer">MALOUKA · لعبة الأزياء المغربية<br>✨ تقدمكِ محفوظ تلقائياً على هذا الجهاز</div>
 </main>
 <script type="module">
@@ -69,7 +69,58 @@ const zellijStages=[
 {name:"المرحلة السادسة: تحفة هندسية",note:"التحدي الأصعب في تركيب النقش: ثماني قطع واتجاهات متعددة.",target:[["✥",180],["❖",90],["✦",0],["✿",270],["✿",90],["✦",180],["❖",270],["✥",0]],symbols:["✦","❖","✧","✿","✥"]},{name:"المرحلة السابعة: أول جدار زليج ثلاثي الأبعاد",note:"انتقلنا من الأرضية إلى الجدار! ركّبي 12 قطعة بارزة فوق سطح جداري، ووازني بين النجوم والمعينات حتى يكتمل الشريط الهندسي.",wall:true,target:[["✦",0],["❖",90],["✧",180],["❖",270],["❖",270],["✦",180],["❖",90],["✿",0],["✧",0],["❖",270],["✦",180],["❖",90]],symbols:["✦","❖","✧","✿","✥"]},{name:"المرحلة الثامنة: لوحة جدارية فاسية",note:"تحدي الحرفي المتقدم: 16 قطعة على واجهة جدارية. أكملي التماثل في الصفوف الأربعة، مع ضبط اتجاه كل قطعة.",wall:true,target:[["✥",0],["❖",90],["✦",180],["❖",270],["❖",90],["✿",0],["❖",270],["✦",180],["✦",180],["❖",270],["✿",0],["❖",90],["❖",270],["✦",180],["❖",90],["✥",0]],symbols:["✦","❖","✧","✿","✥"]}
 ];
 let zellijPlaced=[],zellijSelected=-1,zellijRotation=0;
-function makeTiles(){const stageIndex=Math.min(Math.floor(level/3)-1,zellijStages.length-1);const stage=zellijStages[stageIndex];$("zellij-board").classList.toggle("wall-board",!!stage.wall);$("zellij-board").setAttribute("aria-label",stage.wall?"لوحة زليج جدارية ثلاثية الأبعاد":"لوحة تركيب الزليج");$("zellij-board").style.gridTemplateColumns=stage.target.length>=12?"repeat(4,minmax(0,1fr))":"";zellijPlaced=Array(stage.target.length).fill(null);zellijSelected=-1;zellijRotation=0;$("zellij-stage").textContent=stage.name;$("zellij-instructions").textContent=stage.note;$("zellij-progress").textContent="الخانات المكتملة: 0 من "+stage.target.length;$("zellij-board").innerHTML=stage.target.map((t,i)=>'<button class="tile" data-slot="'+i+'">＋</button>').join("");$("tiles").innerHTML=stage.symbols.map((symbol,i)=>'<button class="tile" data-piece="'+i+'">'+symbol+'</button>').join("");document.querySelectorAll("#tiles .tile").forEach(b=>b.onclick=()=>{zellijSelected=+b.dataset.piece;zellijRotation=0;document.querySelectorAll("#tiles .tile").forEach(x=>x.classList.toggle("done",x===b));$("zellij-progress").textContent="قطعة مختارة: "+b.textContent+" · الدوران: 0°";});document.querySelectorAll("#zellij-board .tile").forEach(b=>b.onclick=()=>{if(zellijSelected<0){$("zellij-progress").textContent="اختاري قطعة من الأسفل أولاً.";return;}const i=+b.dataset.slot;zellijPlaced[i]={symbol:stage.symbols[zellijSelected],rotation:zellijRotation,piece:zellijSelected};b.textContent=stage.symbols[zellijSelected];b.style.transform="rotate("+zellijRotation+"deg)";b.classList.add("done");zellijSelected=-1;document.querySelectorAll("#tiles .tile").forEach(x=>x.classList.remove("done"));$("zellij-progress").textContent="الخانات المكتملة: "+zellijPlaced.filter(Boolean).length+" من "+stage.target.length;});}
+let zWallRenderer=null,zWallScene=null,zWallCamera=null,zWallCells=[],zWallFrame=0;
+function initZellijWall(){
+ const host=$("zellij-3d-wall");if(!host||!window.THREE)return;
+ if(!zWallRenderer){
+  zWallScene=new THREE.Scene();zWallScene.background=new THREE.Color(0xd9c6a8);
+  zWallCamera=new THREE.PerspectiveCamera(34,1,.1,50);zWallCamera.position.set(0,.1,9.8);zWallCamera.lookAt(0,0,0);
+  zWallRenderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});
+  zWallRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));zWallRenderer.outputColorSpace=THREE.SRGBColorSpace;zWallRenderer.toneMapping=THREE.ACESFilmicToneMapping;zWallRenderer.toneMappingExposure=1.08;
+  host.innerHTML="";host.appendChild(zWallRenderer.domElement);
+  zWallScene.add(new THREE.HemisphereLight(0xfff1d8,0x57402e,2.1));
+  const key=new THREE.DirectionalLight(0xffe5b5,3.2);key.position.set(-3,5,7);zWallScene.add(key);
+  const fill=new THREE.PointLight(0x8bc9b0,18,12);fill.position.set(3,1,5);zWallScene.add(fill);
+ }
+ const w=host.clientWidth||320,h=host.clientHeight||230;zWallRenderer.setSize(w,h,false);zWallCamera.aspect=w/h;zWallCamera.updateProjectionMatrix();
+}
+function zellijShape(symbol){
+ const shape=new THREE.Shape(),pts=[];
+ if(symbol==="✦"||symbol==="✥"){const n=symbol==="✦"?8:12;for(let i=0;i<n;i++){const r=i%2===0?.49:.25,a=i*Math.PI*2/n-Math.PI/2;pts.push([Math.cos(a)*r,Math.sin(a)*r]);}}
+ else if(symbol==="❖"){for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4;pts.push([Math.cos(a)*.5,Math.sin(a)*.5]);}}
+ else if(symbol==="✿"){for(let i=0;i<16;i++){const a=i*Math.PI*2/16-Math.PI/2,r=i%2===0?.47:.31;pts.push([Math.cos(a)*r,Math.sin(a)*r]);}}
+ else {for(let i=0;i<4;i++){const a=i*Math.PI/2;pts.push([Math.cos(a)*.48,Math.sin(a)*.48]);}}
+ shape.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)shape.lineTo(pts[i][0],pts[i][1]);shape.closePath();
+ return new THREE.ExtrudeGeometry(shape,{depth:.12,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.035,bevelThickness:.025});
+}
+function buildZellijWall(stage){
+ initZellijWall();if(!zWallRenderer)return;
+ const old=zWallScene.getObjectByName("wall-content");if(old)zWallScene.remove(old);
+ const root=new THREE.Group();root.name="wall-content";zWallScene.add(root);zWallCells=[];
+ const count=stage.target.length,cols=count>=12?4:count>=8?4:count>=6?3:2,rows=Math.ceil(count/cols),gap=1.08;
+ const boardW=cols*gap,boardH=rows*gap;
+ const backing=new THREE.Mesh(new THREE.BoxGeometry(boardW+.35,boardH+.35,.22),new THREE.MeshStandardMaterial({color:0xcbb89b,roughness:.9}));backing.position.z=-.23;root.add(backing);
+ const frameMat=new THREE.MeshStandardMaterial({color:0x8b603b,metalness:.35,roughness:.5});
+ for(let x of [-boardW/2-.2,boardW/2+.2]){const rail=new THREE.Mesh(new THREE.BoxGeometry(.12,boardH+.6,.18),frameMat);rail.position.set(x,0,-.08);root.add(rail);}
+ for(let y of [-boardH/2-.2,boardH/2+.2]){const rail=new THREE.Mesh(new THREE.BoxGeometry(boardW+.52,.12,.18),frameMat);rail.position.set(0,y,-.08);root.add(rail);}
+ const baseMat=new THREE.MeshStandardMaterial({color:0xe8d6b8,roughness:.68});
+ for(let i=0;i<count;i++){
+  const row=Math.floor(i/cols),col=i%cols,x=(col-(cols-1)/2)*gap,y=((rows-1)/2-row)*gap;
+  const plate=new THREE.Mesh(new THREE.BoxGeometry(.98,.98,.16),baseMat);plate.position.set(x,y,0);plate.castShadow=true;root.add(plate);
+  const grout=new THREE.Mesh(new THREE.BoxGeometry(.84,.84,.04),new THREE.MeshStandardMaterial({color:0x80654a}));grout.position.set(x,y,.1);root.add(grout);
+  const tile=new THREE.Mesh(zellijShape("✦"),new THREE.MeshStandardMaterial({color:0x176b58,metalness:.18,roughness:.3,transparent:true,opacity:0}));
+  tile.position.set(x,y,.16);tile.visible=false;tile.castShadow=true;root.add(tile);zWallCells.push(tile);
+ }
+ root.rotation.y=-.07;root.rotation.x=.025;zWallRenderer.render(zWallScene,zWallCamera);
+}
+function updateZellijWall(index,placed){
+ const tile=zWallCells[index];if(!tile||!placed)return;
+ const palette={"✦":0x176b58,"❖":0xd8a83e,"✧":0xf4e8dc,"✿":0x762653,"✥":0x244b91};
+ tile.geometry.dispose();tile.geometry=zellijShape(placed.symbol);tile.material.opacity=1;tile.material.color.setHex(palette[placed.symbol]||0x176b58);tile.rotation.z=placed.rotation*Math.PI/180;tile.visible=true;
+ const gem=new THREE.Mesh(new THREE.SphereGeometry(.055,12,8),new THREE.MeshStandardMaterial({color:0xf6e3ae,metalness:.65,roughness:.25}));gem.position.set(0,0,.2);tile.add(gem);
+ if(zWallRenderer)zWallRenderer.render(zWallScene,zWallCamera);
+}
+function makeTiles(){const stageIndex=Math.min(Math.floor(level/3)-1,zellijStages.length-1);const stage=zellijStages[stageIndex];buildZellijWall(stage);$("zellij-board").classList.toggle("wall-board",!!stage.wall);$("zellij-board").setAttribute("aria-label",stage.wall?"لوحة زليج جدارية ثلاثية الأبعاد":"لوحة تركيب الزليج");$("zellij-board").style.gridTemplateColumns=stage.target.length>=12?"repeat(4,minmax(0,1fr))":"";zellijPlaced=Array(stage.target.length).fill(null);zellijSelected=-1;zellijRotation=0;$("zellij-stage").textContent=stage.name;$("zellij-instructions").textContent=stage.note;$("zellij-progress").textContent="الخانات المكتملة: 0 من "+stage.target.length;$("zellij-board").innerHTML=stage.target.map((t,i)=>'<button class="tile" data-slot="'+i+'">＋</button>').join("");$("tiles").innerHTML=stage.symbols.map((symbol,i)=>'<button class="tile" data-piece="'+i+'">'+symbol+'</button>').join("");document.querySelectorAll("#tiles .tile").forEach(b=>b.onclick=()=>{zellijSelected=+b.dataset.piece;zellijRotation=0;document.querySelectorAll("#tiles .tile").forEach(x=>x.classList.toggle("done",x===b));$("zellij-progress").textContent="قطعة مختارة: "+b.textContent+" · الدوران: 0°";});document.querySelectorAll("#zellij-board .tile").forEach(b=>b.onclick=()=>{if(zellijSelected<0){$("zellij-progress").textContent="اختاري قطعة من الأسفل أولاً.";return;}const i=+b.dataset.slot;zellijPlaced[i]={symbol:stage.symbols[zellijSelected],rotation:zellijRotation,piece:zellijSelected};updateZellijWall(i,zellijPlaced[i]);b.textContent=stage.symbols[zellijSelected];b.style.transform="rotate("+zellijRotation+"deg)";b.classList.add("done");zellijSelected=-1;document.querySelectorAll("#tiles .tile").forEach(x=>x.classList.remove("done"));$("zellij-progress").textContent="الخانات المكتملة: "+zellijPlaced.filter(Boolean).length+" من "+stage.target.length;});}
 $("rotate-piece").onclick=()=>{if(zellijSelected<0){$("zellij-progress").textContent="اختاري قطعة أولاً ثم دوّريها.";return;}zellijRotation=(zellijRotation+90)%360;$("zellij-progress").textContent="الدوران الحالي: "+zellijRotation+"°";};
 $("reset-zellij").onclick=()=>makeTiles();
 $("solve").onclick=()=>{const stage=zellijStages[Math.min(Math.floor(level/3)-1,zellijStages.length-1)];if(zellijPlaced.some((p,i)=>!p||p.symbol!==stage.target[i][0]||p.rotation!==stage.target[i][1])){alert("النقش مازال غير مكتمل أو بعض القطع في اتجاه غير صحيح. جرّبي من جديد.");return;}screen="game";$("puzzle").classList.add("hidden");points+=150;$("points").textContent=points;saveProgress();$("game").classList.remove("hidden");render();};
