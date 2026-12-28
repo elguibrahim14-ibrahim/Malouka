@@ -252,7 +252,7 @@ func _build_world() -> void:
   var z := -38.0+float(i)*7.0
   _make_box("Path paving stone",Vector3(0,0.11,z),Vector3(4.6,0.035,0.16),Color(0.78,0.68,0.53))
  for p in [Vector3(-34,0,-30),Vector3(-25,0,-4),Vector3(-35,0,24),Vector3(34,0,-28),Vector3(27,0,2),Vector3(36,0,27),Vector3(-12,0,-43),Vector3(15,0,-44)]:
-  _build_house(p)
+  _build_riad_house(p)
  for p in [Vector3(-20,0,-28),Vector3(-25,0,12),Vector3(-17,0,32),Vector3(20,0,-32),Vector3(25,0,15),Vector3(17,0,34),Vector3(-7,0,-35),Vector3(8,0,-37),Vector3(-8,0,30),Vector3(10,0,26)]:
   _build_tree(p)
  _build_fountain()
