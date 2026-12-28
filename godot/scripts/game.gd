@@ -752,6 +752,7 @@ func _find_nearby_object() -> void:
 func _interact() -> void:
  if is_instance_valid(nearby_npc):
   _show_hint(nearby_npc.get_meta("npc_name")+"\n"+nearby_npc.get_meta("npc_talk"))
+  _start_quiz()
   return
  if not is_instance_valid(nearby_object):
   _show_hint("اقتربي من إحدى الشخصيات أو المعالم للتفاعل.")
