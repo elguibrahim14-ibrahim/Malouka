@@ -29,6 +29,8 @@ jobs:
           packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
       - name: Install dependencies
         run: npm install
+      - name: Bundle Three.js locally for offline 3D rendering
+        run: cp node_modules/three/build/three.min.js www/three.min.js
       - name: Add Android platform
         run: npx cap add android
       - name: Sync web app
