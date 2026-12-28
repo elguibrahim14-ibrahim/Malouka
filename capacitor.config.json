@@ -1,0 +1,6 @@
+{
+  "appId": "com.malouka.game",
+  "appName": "MALOUKA",
+  "webDir": ".",
+  "bundledWebRuntime": false
+}
