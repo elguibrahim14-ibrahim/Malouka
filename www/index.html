@@ -70,47 +70,87 @@ $("rotate-piece").onclick=()=>{if(zellijSelected<0){$("zellij-progress").textCon
 $("reset-zellij").onclick=()=>makeTiles();
 $("solve").onclick=()=>{const stage=zellijStages[Math.min(Math.floor(level/3)-1,zellijStages.length-1)];if(zellijPlaced.some((p,i)=>!p||p.symbol!==stage.target[i][0]||p.rotation!==stage.target[i][1])){alert("النقش مازال غير مكتمل أو بعض القطع في اتجاه غير صحيح. جرّبي من جديد.");return;}screen="game";$("puzzle").classList.add("hidden");points+=150;$("points").textContent=points;saveProgress();$("game").classList.remove("hidden");render();};
 
-let scene3d,camera3d,renderer3d,model3d,raf3d,drag3d=false,lastX3d=0;
+let scene3d,camera3d,renderer3d,model3d,raf3d,drag3d=false,lastX3d=0,avatarParts={};
 function init3D(){
  const host=$("avatar3d"); if(!host||!window.THREE)return;
- scene3d=new THREE.Scene();scene3d.background=new THREE.Color(0xf8eaf1);
- camera3d=new THREE.PerspectiveCamera(34,1,.1,100);camera3d.position.set(0,2.2,8.8);
- renderer3d=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer3d.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer3d.shadowMap.enabled=true;renderer3d.shadowMap.type=THREE.PCFSoftShadowMap;renderer3d.outputColorSpace=THREE.SRGBColorSpace;renderer3d.setSize(host.clientWidth,host.clientHeight);host.appendChild(renderer3d.domElement);
- scene3d.add(new THREE.HemisphereLight(0xfff3fa,0x75516a,2));
- const key=new THREE.DirectionalLight(0xffffff,3);key.position.set(3,6,5);key.castShadow=true;scene3d.add(key);
- const fill=new THREE.PointLight(0xf2c5d8,45,12);fill.position.set(-3,2,3);scene3d.add(fill);
- const floor=new THREE.Mesh(new THREE.CircleGeometry(2.4,64),new THREE.MeshStandardMaterial({color:0xe8cbd9,roughness:.8}));floor.rotation.x=-Math.PI/2;floor.position.y=-2.15;floor.receiveShadow=true;scene3d.add(floor);
+ scene3d=new THREE.Scene();scene3d.background=new THREE.Color(0xf4e6ed);
+ camera3d=new THREE.PerspectiveCamera(32,1,.1,100);camera3d.position.set(0,1.15,7.9);camera3d.lookAt(0,.15,0);
+ renderer3d=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});
+ renderer3d.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));renderer3d.shadowMap.enabled=true;renderer3d.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer3d.outputColorSpace=THREE.SRGBColorSpace;renderer3d.toneMapping=THREE.ACESFilmicToneMapping;renderer3d.toneMappingExposure=1.12;
+ host.innerHTML="";host.appendChild(renderer3d.domElement);renderer3d.setSize(host.clientWidth||320,host.clientHeight||360);
+ scene3d.add(new THREE.HemisphereLight(0xffedf5,0x72546b,2.15));
+ const key=new THREE.DirectionalLight(0xfff2dc,3.1);key.position.set(3,6,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene3d.add(key);
+ const fill=new THREE.PointLight(0xe7a9c4,38,12);fill.position.set(-3,2,3);scene3d.add(fill);
+ const rim=new THREE.PointLight(0xffd88a,28,10);rim.position.set(2,3,-3);scene3d.add(rim);
+ const mat=(c,metal=0,rough=.5)=>new THREE.MeshStandardMaterial({color:c,metalness:metal,roughness:rough});
+ const decor=new THREE.Group();scene3d.add(decor);
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(3.4,64),mat(0xe9d7df,0,.75));floor.rotation.x=-Math.PI/2;floor.position.y=-2.35;floor.receiveShadow=true;decor.add(floor);
+ const tileColors=[0x176b58,0xd8a83e,0x762653,0xf4e8dc];
+ for(let x=-3;x<=3;x++)for(let z=-2;z<=1;z++){const t=new THREE.Mesh(new THREE.BoxGeometry(.43,.025,.43),mat(tileColors[(Math.abs(x*3+z)+4)%4],.15,.45));t.position.set(x*.47,-2.31,z*.47-1.5);t.rotation.y=((x+z)%2)*Math.PI/4;decor.add(t);}
+ const columnMat=mat(0xe9d8c8,.08,.65),archMat=mat(0x9b6a7e,.18,.5),goldMat=mat(0xd9ae59,.72,.22);
+ function column(x){const c=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,3.1,20),columnMat);c.position.set(x,-.55,-2.5);decor.add(c);const cap=new THREE.Mesh(new THREE.CylinderGeometry(.23,.2,.16,20),goldMat);cap.position.set(x,1.08,-2.5);decor.add(cap);}
+ column(-2.15);column(2.15);
+ const archCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(-2.15,1.05,-2.5),new THREE.Vector3(-1.95,1.95,-2.5),new THREE.Vector3(-1.2,2.25,-2.5),new THREE.Vector3(0,2.3,-2.5),new THREE.Vector3(1.2,2.25,-2.5),new THREE.Vector3(1.95,1.95,-2.5),new THREE.Vector3(2.15,1.05,-2.5)]);
+ decor.add(new THREE.Mesh(new THREE.TubeGeometry(archCurve,48,.105,12,false),archMat));
+ for(const x of [-2.7,2.7]){const lamp=new THREE.Group();lamp.position.set(x,.15,-1.9);const body=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,.43,6),goldMat);lamp.add(body);const glow=new THREE.PointLight(0xffc76b,9,3);glow.position.y=-.2;lamp.add(glow);decor.add(lamp);}
  model3d=new THREE.Group();scene3d.add(model3d);
- const mat=(color,metal=0,rough=.5)=>new THREE.MeshStandardMaterial({color,metalness:metal,roughness:rough});
- function sphere(x,y,z,sx,sy,sz,m){const o=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;model3d.add(o);return o;}
- function cylinder(x,y,z,rt,rb,h,m){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,48),m);o.position.set(x,y,z);o.castShadow=true;model3d.add(o);return o;}
- const skin=mat(0xf0c5a8),hair=mat(0x39232c),gold=mat(0xd7ad55,.78,.22),dress=mat(colors[color],.22,.32);
- model3d.userData={skin,hair,gold,dress};
- sphere(0,1.42,0,.43,.53,.37,skin);sphere(0,1.91,-.02,.48,.4,.4,hair);
- cylinder(0,.82,0,.13,.14,.35,skin);
- const gown=new THREE.Mesh(new THREE.CylinderGeometry(.48,1.13,2.5,64,1,false),dress);gown.position.y=-.55;gown.castShadow=true;model3d.add(gown);model3d.userData.gown=gown;
- cylinder(0,.1,.03,.69,.69,.12,gold);
- const armMat=skin;
- const arm1=cylinder(-.62,.23,0,.105,.14,1.1,armMat);arm1.rotation.z=-.35;
- const arm2=cylinder(.62,.23,0,.105,.14,1.1,armMat);arm2.rotation.z=.35;
- sphere(-.18,1.47,.33,.055,.035,.035,mat(0x382438));sphere(.18,1.47,.33,.055,.035,.035,mat(0x382438));
- sphere(0,1.26,.34,.11,.055,.035,mat(0xa64d68));
- for(let i=0;i<8;i++){const a=i*Math.PI/4;const gem=sphere(Math.cos(a)*.32,1.83+Math.sin(a)*.12,.25,.055,.07,.045,gold);}
- const crown=cylinder(0,2.02,0,.27,.32,.09,gold);crown.visible=false;model3d.userData.crown=crown;
- const trim=cylinder(0,.15,.02,.7,.7,.05,gold);model3d.userData.trim=trim;
- const back=new THREE.Mesh(new THREE.TorusGeometry(1.5,.018,8,64),mat(0xe0bd76,.4));back.position.set(0,.1,-1.1);scene3d.add(back);
- const resize=()=>{if(!host.clientWidth)return;camera3d.aspect=host.clientWidth/host.clientHeight;camera3d.updateProjectionMatrix();renderer3d.setSize(host.clientWidth,host.clientHeight)};
+ const skinMat=mat(0xe5b99b,0,.58),hairMat=mat(0x39232c,0,.72),gold=goldMat,dressMat=mat(colors[color],.2,.32);
+ const sphere=(parent,x,y,z,sx,sy,sz,m)=>{const o=new THREE.Mesh(new THREE.SphereGeometry(1,32,24),m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;parent.add(o);return o;};
+ const cyl=(parent,x,y,z,rt,rb,h,m,seg=32)=>{const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o;};
+ const torso=new THREE.Group();model3d.add(torso);
+ // Face, neck and expressive features
+ sphere(torso,0,1.45,.02,.39,.49,.33,skinMat);sphere(torso,-.405,1.45,.02,.075,.12,.08,skinMat);sphere(torso,.405,1.45,.02,.075,.12,.08,skinMat);
+ cyl(torso,0,.94,0,.13,.14,.34,skinMat);
+ const eyes=mat(0x33212b),lip=mat(0x9e4e62),blush=mat(0xd98d91);
+ for(const x of [-.145,.145]){sphere(torso,x,1.5,.319,.055,.042,.025,eyes);sphere(torso,x,1.515,.34,.018,.018,.012,mat(0xffffff));const brow=sphere(torso,x,1.59,.31,.075,.018,.018,hairMat);brow.rotation.z=x<0?-.12:.12;sphere(torso,x*1.7,1.34,.29,.065,.035,.018,blush);}
+ sphere(torso,0,1.39,.34,.035,.06,.04,skinMat);sphere(torso,0,1.255,.32,.09,.035,.025,lip);
+ // Hair base and interchangeable styles
+ const hairBack=sphere(torso,0,1.55,-.17,.48,.65,.34,hairMat);
+ const hairCap=sphere(torso,0,1.83,.015,.43,.32,.34,hairMat);
+ const longHair=sphere(torso,0,1.15,-.18,.47,.73,.3,hairMat);
+ const bun=sphere(torso,0,1.98,-.02,.22,.2,.2,hairMat);
+ const braid1=cyl(torso,-.42,1.12,-.04,.09,.07,.88,hairMat,16);braid1.rotation.z=-.1;
+ const braid2=cyl(torso,.42,1.12,-.04,.09,.07,.88,hairMat,16);braid2.rotation.z=.1;
+ avatarParts.hair={hairBack,hairCap,longHair,bun,braid1,braid2};
+ // Tailored Moroccan caftan with broad flowing hem
+ const gown=new THREE.Mesh(new THREE.LatheGeometry([new THREE.Vector2(.34,1.05),new THREE.Vector2(.48,.82),new THREE.Vector2(.5,.45),new THREE.Vector2(.58,.05),new THREE.Vector2(.72,-.55),new THREE.Vector2(.98,-1.45),new THREE.Vector2(1.02,-1.62)],64),dressMat);
+ gown.position.y=-.18;gown.castShadow=true;torso.add(gown);
+ const sleeveL=cyl(torso,-.55,.35,0,.105,.19,.98,dressMat);sleeveL.rotation.z=-.42;
+ const sleeveR=cyl(torso,.55,.35,0,.105,.19,.98,dressMat);sleeveR.rotation.z=.42;
+ sphere(torso,-.76,-.08,.03,.11,.12,.11,skinMat);sphere(torso,.76,-.08,.03,.11,.12,.11,skinMat);
+ const frontTrim=new THREE.Mesh(new THREE.BoxGeometry(.045,2.2,.045),gold);frontTrim.position.set(0,-.12,.52);torso.add(frontTrim);
+ const belt=new THREE.Mesh(new THREE.TorusGeometry(.51,.045,12,64),gold);belt.position.set(0,.15,0);belt.rotation.x=Math.PI/2;torso.add(belt);
+ const embroidery=new THREE.Group();torso.add(embroidery);
+ for(let i=0;i<9;i++){const y=.76-i*.235;const gem=sphere(embroidery,0,y,.54,.055,.075,.025,gold);gem.rotation.z=Math.PI/4;for(const x of [-.17,.17])sphere(embroidery,x,y,.525,.025,.035,.018,gold);}
+ for(let i=0;i<5;i++){const y=-.5-i*.19;const stitch=new THREE.Mesh(new THREE.TorusGeometry(.64+i*.07,.012,6,48),gold);stitch.position.set(0,y,.02);stitch.scale.set(1,.22,1);torso.add(stitch);}
+ const crown=new THREE.Group();torso.add(crown);const crownBase=new THREE.Mesh(new THREE.TorusGeometry(.29,.035,10,40),gold);crownBase.position.y=1.99;crown.add(crownBase);
+ for(let i=0;i<5;i++){const spike=new THREE.Mesh(new THREE.ConeGeometry(.065,.23,5),gold);const x=(i-2)*.115;spike.position.set(x,2.12-Math.abs(i-2)*.025,.01);crown.add(spike);}
+ const scarf=new THREE.Mesh(new THREE.SphereGeometry(.48,32,20,0,Math.PI*2,0,Math.PI*.52),mat(0x176b58,.08,.55));scarf.position.set(0,1.77,-.12);scarf.visible=false;torso.add(scarf);
+ const earrings=[];for(const x of [-.39,.39]){const e=new THREE.Mesh(new THREE.TorusGeometry(.07,.018,8,20),gold);e.position.set(x,1.29,.08);torso.add(e);earrings.push(e);}
+ avatarParts={skin:skinMat,hair:hairMat,gown,dress:dressMat,belt,frontTrim,embroidery,crown,scarf,earrings,sleeveL,sleeveR,longHair,bun,braid1,braid2};
+ // Gentle ornamental halo behind the model
+ const halo=new THREE.Mesh(new THREE.TorusGeometry(1.55,.018,8,96),gold);halo.position.set(0,.2,-1.05);scene3d.add(halo);
+ const resize=()=>{if(!host.clientWidth)return;camera3d.aspect=host.clientWidth/Math.max(1,host.clientHeight);camera3d.updateProjectionMatrix();renderer3d.setSize(host.clientWidth,host.clientHeight)};
  if(window.ResizeObserver)new ResizeObserver(resize).observe(host);else window.addEventListener("resize",resize);
- host.addEventListener("pointerdown",e=>{drag3d=true;lastX3d=e.clientX;});window.addEventListener("pointerup",()=>drag3d=false);window.addEventListener("pointermove",e=>{if(drag3d){model3d.rotation.y+=(e.clientX-lastX3d)*.012;lastX3d=e.clientX;}});
- const animate=()=>{raf3d=requestAnimationFrame(animate);if(!drag3d)model3d.rotation.y+=.0025;model3d.position.y=Math.sin(Date.now()*.0012)*.035;renderer3d.render(scene3d,camera3d)};animate();update3DAvatar();
+ host.addEventListener("pointerdown",e=>{drag3d=true;lastX3d=e.clientX;});
+ window.addEventListener("pointerup",()=>drag3d=false);
+ window.addEventListener("pointermove",e=>{if(drag3d){model3d.rotation.y+=(e.clientX-lastX3d)*.012;lastX3d=e.clientX;}});
+ const animate=()=>{raf3d=requestAnimationFrame(animate);if(!drag3d)model3d.rotation.y+=.0018;model3d.position.y=Math.sin(Date.now()*.0011)*.025;renderer3d.render(scene3d,camera3d)};animate();update3DAvatar();
 }
 function update3DAvatar(){
- if(!model3d||!model3d.userData)return;const u=model3d.userData;
- u.dress.color.set(colors[color]);u.gown.material.color.set(colors[color]);
+ const u=avatarParts;if(!model3d||!u.gown)return;
  const hairPalette=[0x50303b,0x75462b,0xc58b4d,0x77716a,0x465b80],skinPalette=[0xf6d4b9,0xe5b294,0xca9474,0xad7858,0xffe0c7];
+ u.gown.material.color.set(colors[color]);u.dress.color.set(colors[color]);u.sleeveL.material.color.set(colors[color]);u.sleeveR.material.color.set(colors[color]);
  u.hair.color.setHex(hairPalette[hairColor]||hairPalette[0]);u.skin.color.setHex(skinPalette[skinColor]||skinPalette[0]);
- u.crown.visible=accessory===1;u.trim.visible=accessory!==0;
- u.gown.scale.x=chosen===1?1.08:chosen===2?.95:1;u.gown.scale.z=chosen===1?1.08:1;
+ u.longHair.visible=hairstyle===1;u.bun.visible=hairstyle===2;u.braid1.visible=hairstyle===3;u.braid2.visible=hairstyle===3;
+ u.crown.visible=accessory===1;u.earrings.forEach(e=>e.visible=accessory===2);u.scarf.visible=accessory===3;
+ u.belt.visible=chosen!==2;u.frontTrim.visible=true;
+ if(chosen===1){u.gown.scale.set(1.08,1,1.08);u.belt.scale.set(1.08,1,1.08);}
+ else if(chosen===2){u.gown.scale.set(.94,1,1);u.belt.visible=false;}
+ else {u.gown.scale.set(1,1,1);u.belt.scale.set(1,1,1);}
+ if(chosen===3){u.dress.color.set(colors[color]);u.gown.material.roughness=.48;}
+ else u.gown.material.roughness=.32;
 }
 let audioCtx=null;
 function playSfx(kind="tap"){
