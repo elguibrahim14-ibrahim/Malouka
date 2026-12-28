@@ -1,0 +1,413 @@
+extends Node3D
+
+const SAVE_PATH := "user://malouka_progress.cfg"
+const WALK_SPEED := 5.0
+const INTERACT_DISTANCE := 3.2
+const HERITAGE := [
+ {"id":"zellij","name":"ورشة الزليج الفاسي","description":"الزليج المغربي قطع خزفية صغيرة تُركّب يدوياً لتكوين أشكال هندسية متناسقة.","color":Color(0.10,0.43,0.55)},
+ {"id":"lantern","name":"الفانوس التقليدي","description":"يصنع الحرفيون الفوانيس من المعدن والزجاج، وتزيّن نقوشها الضوء والظلال.","color":Color(0.91,0.57,0.19)},
+ {"id":"pottery","name":"الفخار المغربي","description":"تختلف أشكال الفخار وزخارفه من منطقة مغربية إلى أخرى.","color":Color(0.64,0.28,0.16)},
+ {"id":"carpet","name":"الزرابي المغربية","description":"تحمل الزربية رموزاً وألواناً وأساليب نسج متوارثة بين الأجيال.","color":Color(0.58,0.19,0.25)}
+]
+var player: CharacterBody3D
+var camera: Camera3D
+var move_vector := Vector2.ZERO
+var joystick_origin := Vector2.ZERO
+var joystick_active := false
+var look_touch := -1
+var yaw := PI
+var pitch := -0.18
+var collected: Dictionary = {}
+var discoveries := 0
+var mission_label: Label
+var hint_label: Label
+var progress_label: Label
+var interact_button: Button
+var joystick_base: ColorRect
+var joystick_knob: ColorRect
+var nearby_object: Area3D
+var world_root: Node3D
+var left_leg: Node3D
+var right_leg: Node3D
+var left_arm: Node3D
+var right_arm: Node3D
+var walk_phase := 0.0
+
+func _ready() -> void:
+ _load_progress()
+ _build_world()
+ _build_player()
+ _build_interface()
+ _update_progress()
+ _show_hint("استكشف الساحة واقترب من المعالم لاكتشاف التراث المغربي.")
+
+func _process(delta: float) -> void:
+ _update_camera(delta)
+ _find_nearby_object()
+
+func _physics_process(delta: float) -> void:
+ if not is_instance_valid(player): return
+ var direction := Vector3.ZERO
+ direction += -camera.global_basis.z * move_vector.y
+ direction += camera.global_basis.x * move_vector.x
+ direction.y = 0
+ direction = direction.normalized()
+ var target := direction * WALK_SPEED
+ player.velocity.x = move_toward(player.velocity.x,target.x,22.0*delta)
+ player.velocity.z = move_toward(player.velocity.z,target.z,22.0*delta)
+ if not player.is_on_floor(): player.velocity.y -= 20.0*delta
+ else: player.velocity.y = -0.2
+ player.move_and_slide()
+ if direction.length() > 0.12:
+  player.rotation.y = lerp_angle(player.rotation.y,atan2(-direction.x,-direction.z),9.0*delta)
+  walk_phase += delta*10.0
+  left_leg.rotation.x = sin(walk_phase)*0.48
+  right_leg.rotation.x = -sin(walk_phase)*0.48
+  left_arm.rotation.x = -sin(walk_phase)*0.32
+  right_arm.rotation.x = sin(walk_phase)*0.32
+ else:
+  left_leg.rotation.x = lerp(left_leg.rotation.x,0.0,delta*8.0)
+  right_leg.rotation.x = lerp(right_leg.rotation.x,0.0,delta*8.0)
+  left_arm.rotation.x = lerp(left_arm.rotation.x,0.0,delta*8.0)
+  right_arm.rotation.x = lerp(right_arm.rotation.x,0.0,delta*8.0)
+
+func _build_world() -> void:
+ world_root = Node3D.new()
+ world_root.name = "MoroccanRiad"
+ add_child(world_root)
+ var env := WorldEnvironment.new()
+ var environment := Environment.new()
+ environment.background_mode = Environment.BG_SKY
+ environment.sky = Sky.new()
+ environment.sky.sky_material = ProceduralSkyMaterial.new()
+ environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+ environment.ambient_light_color = Color(0.72,0.78,0.84)
+ environment.ambient_light_energy = 0.65
+ environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+ env.environment = environment
+ add_child(env)
+ var sun := DirectionalLight3D.new()
+ sun.rotation_degrees = Vector3(-48,-32,0)
+ sun.light_energy = 1.25
+ sun.shadow_enabled = true
+ add_child(sun)
+ _make_box("Courtyard floor",Vector3(0,-0.3,0),Vector3(26,0.6,26),Color(0.72,0.59,0.42),true)
+ _make_box("North riad wall",Vector3(0,3,-13),Vector3(26,6,0.7),Color(0.82,0.72,0.57),true)
+ _make_box("South riad wall",Vector3(0,3,13),Vector3(26,6,0.7),Color(0.77,0.65,0.50),true)
+ _make_box("East riad wall",Vector3(13,3,0),Vector3(0.7,6,26),Color(0.84,0.72,0.56),true)
+ _make_box("West riad wall",Vector3(-13,3,0),Vector3(0.7,6,26),Color(0.79,0.67,0.52),true)
+ _build_archway(Vector3(0,0,-12.55))
+ _build_fountain()
+ _build_gallery()
+ _build_plants()
+ _build_lanterns()
+
+func _make_box(label: String,pos: Vector3,size: Vector3,tint: Color,collision: bool=false) -> Node3D:
+ var body: Node3D = StaticBody3D.new() if collision else MeshInstance3D.new()
+ body.name = label
+ body.position = pos
+ var mesh := BoxMesh.new()
+ mesh.size = size
+ var mat := StandardMaterial3D.new()
+ mat.albedo_color = tint
+ mat.roughness = 0.82
+ mesh.material = mat
+ if body is StaticBody3D:
+  var visual := MeshInstance3D.new()
+  visual.mesh = mesh
+  body.add_child(visual)
+  var shape := CollisionShape3D.new()
+  var box := BoxShape3D.new()
+  box.size = size
+  shape.shape = box
+  body.add_child(shape)
+ else:
+  (body as MeshInstance3D).mesh = mesh
+ world_root.add_child(body)
+ return body
+
+func _make_cylinder(label: String,pos: Vector3,radius: float,height: float,tint: Color) -> MeshInstance3D:
+ var node := MeshInstance3D.new()
+ node.name = label
+ node.position = pos
+ var mesh := CylinderMesh.new()
+ mesh.top_radius = radius
+ mesh.bottom_radius = radius
+ mesh.height = height
+ var mat := StandardMaterial3D.new()
+ mat.albedo_color = tint
+ mat.roughness = 0.4
+ mesh.material = mat
+ node.mesh = mesh
+ world_root.add_child(node)
+ return node
+
+func _build_archway(pos: Vector3) -> void:
+ for x in [-2.2,2.2]:
+  _make_box("Carved arch pillar",pos+Vector3(x,2.0,0),Vector3(0.55,4.0,0.65),Color(0.22,0.38,0.39))
+ _make_box("Arch lintel",pos+Vector3(0,4.05,0),Vector3(5.0,0.5,0.7),Color(0.18,0.34,0.35))
+ for i in range(11):
+  var angle := PI+float(i)*PI/10.0
+  var block := _make_box("Arch voussoir",pos+Vector3(cos(angle)*2.0,4.0+sin(angle),0),Vector3(0.48,0.38,0.72),Color(0.12,0.42,0.44))
+  block.rotation.z = angle-PI/2.0
+
+func _build_fountain() -> void:
+ _make_cylinder("Fountain basin",Vector3(0,0.35,0),2.0,0.7,Color(0.12,0.39,0.44))
+ _make_cylinder("Fountain water",Vector3(0,0.73,0),1.72,0.06,Color(0.18,0.55,0.68))
+ _make_cylinder("Fountain centre",Vector3(0,1.25,0),0.28,1.0,Color(0.85,0.71,0.49))
+ _make_cylinder("Fountain crown",Vector3(0,1.85,0),0.65,0.18,Color(0.14,0.42,0.45))
+
+func _build_gallery() -> void:
+ var positions := [Vector3(-8,0,-5),Vector3(8,0,-5),Vector3(-8,0,6),Vector3(8,0,6)]
+ for i in range(HERITAGE.size()):
+  var data: Dictionary = HERITAGE[i]
+  var p: Vector3 = positions[i]
+  _make_box("Display plinth",p+Vector3(0,0.55,0),Vector3(2.0,1.1,1.8),Color(0.18,0.32,0.32))
+  var artifact := MeshInstance3D.new()
+  artifact.name = "Artifact_"+str(data.id)
+  artifact.position = p+Vector3(0,1.65,0)
+  var mesh := SphereMesh.new()
+  mesh.radius = 0.65
+  mesh.height = 1.3
+  var mat := StandardMaterial3D.new()
+  mat.albedo_color = data.color
+  mat.metallic = 0.12
+  mat.roughness = 0.38
+  mesh.material = mat
+  artifact.mesh = mesh
+  world_root.add_child(artifact)
+  var area := Area3D.new()
+  area.name = "Heritage_"+str(data.id)
+  area.position = p+Vector3(0,1.5,0)
+  var shape := CollisionShape3D.new()
+  var sphere := SphereShape3D.new()
+  sphere.radius = 2.5
+  shape.shape = sphere
+  area.add_child(shape)
+  area.set_meta("heritage_data",data)
+  world_root.add_child(area)
+  _make_cylinder("Discovery marker",p+Vector3(0,0.13,0),0.48,0.12,Color(0.88,0.66,0.27))
+
+func _build_plants() -> void:
+ for p in [Vector3(-10,0,-10),Vector3(10,0,-10),Vector3(-10,0,10),Vector3(10,0,10)]:
+  _make_cylinder("Terracotta planter",p+Vector3(0,0.35,0),0.8,0.7,Color(0.57,0.25,0.15))
+  for i in range(7):
+   var a := TAU*float(i)/7.0
+   var leaf := _make_box("Palm leaf",p+Vector3(cos(a)*0.45,1.3,sin(a)*0.45),Vector3(0.16,1.4,0.42),Color(0.16,0.38,0.23))
+   leaf.rotation.z = -cos(a)*0.6
+   leaf.rotation.x = sin(a)*0.6
+
+func _build_lanterns() -> void:
+ for p in [Vector3(-5,4.5,-12.4),Vector3(5,4.5,-12.4),Vector3(-12.4,4.5,0),Vector3(12.4,4.5,0)]:
+  _make_box("Hanging lantern",p,Vector3(0.48,0.7,0.48),Color(0.91,0.58,0.18))
+  var light := OmniLight3D.new()
+  light.position = p+Vector3(0,-0.55,0)
+  light.light_color = Color(1.0,0.62,0.27)
+  light.light_energy = 0.65
+  light.omni_range = 5
+  world_root.add_child(light)
+
+func _build_player() -> void:
+ player = CharacterBody3D.new()
+ player.name = "Player"
+ player.position = Vector3(0,0.2,8)
+ add_child(player)
+ var robe := StandardMaterial3D.new()
+ robe.albedo_color = Color(0.12,0.38,0.48)
+ var trim := StandardMaterial3D.new()
+ trim.albedo_color = Color(0.88,0.67,0.34)
+ var skin := StandardMaterial3D.new()
+ skin.albedo_color = Color(0.70,0.45,0.31)
+ var torso := MeshInstance3D.new()
+ var torso_mesh := CapsuleMesh.new()
+ torso_mesh.radius = 0.39
+ torso_mesh.height = 1.05
+ torso.mesh = torso_mesh
+ torso.position.y = 1.05
+ torso.material_override = robe
+ player.add_child(torso)
+ var belt := MeshInstance3D.new()
+ var belt_mesh := CylinderMesh.new()
+ belt_mesh.top_radius = 0.395
+ belt_mesh.bottom_radius = 0.395
+ belt_mesh.height = 0.09
+ belt.mesh = belt_mesh
+ belt.position.y = 0.88
+ belt.material_override = trim
+ player.add_child(belt)
+ var head := MeshInstance3D.new()
+ var head_mesh := SphereMesh.new()
+ head_mesh.radius = 0.29
+ head_mesh.height = 0.58
+ head.mesh = head_mesh
+ head.position = Vector3(0,1.82,0)
+ head.material_override = skin
+ player.add_child(head)
+ left_arm = _make_limb("Left sleeve",Vector3(-0.43,1.40,0),0.14,0.72,robe)
+ right_arm = _make_limb("Right sleeve",Vector3(0.43,1.40,0),0.14,0.72,robe)
+ left_leg = _make_limb("Left leg",Vector3(-0.19,0.42,0),0.15,0.72,skin)
+ right_leg = _make_limb("Right leg",Vector3(0.19,0.42,0),0.15,0.72,skin)
+ var collision := CollisionShape3D.new()
+ var capsule := CapsuleShape3D.new()
+ capsule.radius = 0.38
+ capsule.height = 1.9
+ collision.shape = capsule
+ collision.position.y = 0.95
+ player.add_child(collision)
+ camera = Camera3D.new()
+ camera.current = true
+ camera.fov = 68
+ add_child(camera)
+ camera.global_position = player.global_position+Vector3(0,4,7)
+
+func _make_limb(label: String,pos: Vector3,radius: float,height: float,material: Material) -> Node3D:
+ var pivot := Node3D.new()
+ pivot.name = label
+ pivot.position = pos
+ player.add_child(pivot)
+ var visual := MeshInstance3D.new()
+ var mesh := CapsuleMesh.new()
+ mesh.radius = radius
+ mesh.height = height
+ visual.mesh = mesh
+ visual.position.y = -height*0.34
+ visual.material_override = material
+ pivot.add_child(visual)
+ return pivot
+
+func _update_camera(delta: float) -> void:
+ if not is_instance_valid(player): return
+ var offset := Vector3(sin(yaw)*7.0,3.8+pitch*2.0,cos(yaw)*7.0)
+ camera.global_position = camera.global_position.lerp(player.global_position+offset,1.0-exp(-5.0*delta))
+ camera.look_at(player.global_position+Vector3(0,1.0,0),Vector3.UP)
+
+func _build_interface() -> void:
+ var layer := CanvasLayer.new()
+ add_child(layer)
+ var panel := PanelContainer.new()
+ panel.position = Vector2(22,18)
+ panel.custom_minimum_size = Vector2(390,104)
+ layer.add_child(panel)
+ var column := VBoxContainer.new()
+ panel.add_child(column)
+ var title := Label.new()
+ title.text = "MALOUKA | مغامرة التراث المغربي"
+ title.add_theme_font_size_override("font_size",22)
+ column.add_child(title)
+ mission_label = Label.new()
+ column.add_child(mission_label)
+ progress_label = Label.new()
+ column.add_child(progress_label)
+ hint_label = Label.new()
+ hint_label.custom_minimum_size = Vector2(500,64)
+ hint_label.add_theme_font_size_override("font_size",18)
+ column.add_child(hint_label)
+ joystick_base = ColorRect.new()
+ joystick_base.color = Color(0.08,0.12,0.14,0.48)
+ joystick_base.size = Vector2(142,142)
+ joystick_base.position = Vector2(34,get_viewport().get_visible_rect().size.y-180)
+ joystick_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ layer.add_child(joystick_base)
+ joystick_knob = ColorRect.new()
+ joystick_knob.color = Color(0.88,0.72,0.43,0.85)
+ joystick_knob.size = Vector2(62,62)
+ joystick_knob.position = joystick_base.position+Vector2(40,40)
+ joystick_knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ layer.add_child(joystick_knob)
+ interact_button = Button.new()
+ interact_button.text = "اكتشف"
+ interact_button.position = Vector2(get_viewport().get_visible_rect().size.x-170,get_viewport().get_visible_rect().size.y-120)
+ interact_button.size = Vector2(130,72)
+ interact_button.add_theme_font_size_override("font_size",22)
+ interact_button.pressed.connect(_interact)
+ layer.add_child(interact_button)
+ var help := Label.new()
+ help.text = "اسحب يساراً للحركة • اسحب يميناً لتدوير الكاميرا"
+ help.position = Vector2(28,get_viewport().get_visible_rect().size.y-30)
+ layer.add_child(help)
+
+func _input(event: InputEvent) -> void:
+ if event is InputEventScreenTouch:
+  if event.pressed:
+   if event.position.x < get_viewport().get_visible_rect().size.x*0.48:
+    joystick_active = true
+    joystick_origin = joystick_base.position+joystick_base.size/2.0
+    _update_joystick(event.position)
+   else:
+    look_touch = event.index
+  else:
+   if event.index == look_touch: look_touch = -1
+   if event.position.x < get_viewport().get_visible_rect().size.x*0.48:
+    joystick_active = false
+    move_vector = Vector2.ZERO
+    joystick_knob.position = joystick_base.position+Vector2(40,40)
+ elif event is InputEventScreenDrag:
+  if joystick_active and event.position.x < get_viewport().get_visible_rect().size.x*0.48:
+   _update_joystick(event.position)
+  elif event.index == look_touch:
+   yaw -= event.relative.x*0.008
+   pitch = clamp(pitch-event.relative.y*0.004,-0.55,0.45)
+ elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+  yaw -= event.relative.x*0.006
+  pitch = clamp(pitch-event.relative.y*0.003,-0.55,0.45)
+ elif event is InputEventKey and event.pressed:
+  if event.keycode == KEY_E or event.keycode == KEY_SPACE: _interact()
+  if event.keycode == KEY_W: move_vector.y = -1
+  if event.keycode == KEY_S: move_vector.y = 1
+  if event.keycode == KEY_A: move_vector.x = -1
+  if event.keycode == KEY_D: move_vector.x = 1
+ elif event is InputEventKey and not event.pressed:
+  if event.keycode in [KEY_W,KEY_S]: move_vector.y = 0
+  if event.keycode in [KEY_A,KEY_D]: move_vector.x = 0
+
+func _update_joystick(pos: Vector2) -> void:
+ var delta := pos-joystick_origin
+ if delta.length() > 55: delta = delta.normalized()*55
+ move_vector = Vector2(delta.x/55.0,delta.y/55.0)
+ joystick_knob.position = joystick_origin+delta-joystick_knob.size/2.0
+
+func _find_nearby_object() -> void:
+ nearby_object = null
+ var nearest := 999.0
+ for child in world_root.get_children():
+  if child is Area3D and child.has_meta("heritage_data"):
+   var dist: float = player.global_position.distance_to(child.global_position)
+   if dist < INTERACT_DISTANCE and dist < nearest:
+    nearest = dist
+    nearby_object = child
+ interact_button.disabled = nearby_object == null
+ interact_button.text = "اكتشف" if nearby_object == null else "اكتشف الآن"
+
+func _interact() -> void:
+ if not is_instance_valid(nearby_object):
+  _show_hint("اقترب من أحد المعالم الأربعة أولاً.")
+  return
+ var data: Dictionary = nearby_object.get_meta("heritage_data")
+ var item_id: String = data.id
+ if collected.has(item_id):
+  _show_hint(data.name+"\n"+data.description)
+  return
+ collected[item_id] = true
+ discoveries += 1
+ _save_progress()
+ _update_progress()
+ _show_hint("اكتشاف جديد: "+data.name+"\n"+data.description+"\nأحسنت! حصلت على نجمة تراثية.")
+
+func _update_progress() -> void:
+ progress_label.text = "الاكتشافات: %d / %d     النجوم: %d" % [discoveries,HERITAGE.size(),discoveries]
+ mission_label.text = "اكتملت المهمة! أصبحت مستكشفاً صغيراً للتراث." if discoveries >= HERITAGE.size() else "المهمة: اكتشف المعالم المغربية الأربعة"
+
+func _show_hint(message: String) -> void:
+ hint_label.text = message
+
+func _save_progress() -> void:
+ var config := ConfigFile.new()
+ config.set_value("progress","collected",collected)
+ config.set_value("progress","discoveries",discoveries)
+ config.save(SAVE_PATH)
+
+func _load_progress() -> void:
+ var config := ConfigFile.new()
+ if config.load(SAVE_PATH) == OK:
+  collected = config.get_value("progress","collected",{})
+  discoveries = config.get_value("progress","discoveries",0)
