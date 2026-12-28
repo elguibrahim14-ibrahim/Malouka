@@ -8,6 +8,7 @@
 </style></head>
 <body>
 <header><strong>MALOUKA</strong><span>رحلتكِ في عالم الأزياء المغربية ✨</span></header>
+<section class="wrap" style="padding-bottom:0"><div class="card" style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;gap:10px"><div><b>🎶 موسيقى مالوكة المغربية</b><div class="small">لحن هادئ أصلي بلمسة عود وإيقاع بندير خفيف</div></div><button id="music-toggle" class="choice" aria-pressed="false">▶ تشغيل الموسيقى</button></div></section>
 <main class="wrap">
 <div class="top"><div class="pill" id="level">المستوى 1</div><div class="pill">⭐ <b id="points">0</b> نقطة</div><div class="pill">🎁 <b id="gifts">0</b> هدية</div></div>
 <section class="card" id="daily"><h3 style="margin:0 0 6px">🌸 تحدي اليوم</h3><p style="margin:0 0 10px">ارجعي كل يوم لتحصلي على هدية يومية وتزيدي رصيدك.</p><div class="small" id="daily-status">هدية اليوم: 50 نقطة</div><button class="primary" id="daily-claim">الحصول على هدية اليوم 🎁</button></section>
@@ -153,6 +154,31 @@ function update3DAvatar(){
  else u.gown.material.roughness=.32;
 }
 let audioCtx=null;
+let musicTimer=null,musicOn=false,musicStep=0,musicMaster=null;
+const maloukaMelody=[293.66,349.23,392,440,392,349.23,329.63,293.66,261.63,293.66,329.63,349.23,392,440,392,349.23,293.66,261.63,220,261.63,293.66,329.63,349.23,329.63,293.66,261.63,293.66,349.23,392,349.23,329.63,293.66];
+function musicNote(freq,when,duration=.48){
+ const o=audioCtx.createOscillator(),filter=audioCtx.createBiquadFilter(),g=audioCtx.createGain();
+ o.type="triangle";o.frequency.setValueAtTime(freq,when);o.frequency.exponentialRampToValueAtTime(freq*.997,when+duration);
+ filter.type="lowpass";filter.frequency.value=1450;g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(.055,when+.025);g.gain.exponentialRampToValueAtTime(.0001,when+duration);
+ o.connect(filter);filter.connect(g);g.connect(musicMaster);o.start(when);o.stop(when+duration+.03);
+}
+function softBendir(when){
+ const n=audioCtx.createBufferSource(),buffer=audioCtx.createBuffer(1,Math.floor(audioCtx.sampleRate*.12),audioCtx.sampleRate),data=buffer.getChannelData(0);
+ for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/data.length,3);
+ n.buffer=buffer;const f=audioCtx.createBiquadFilter(),g=audioCtx.createGain();f.type="lowpass";f.frequency.value=190;g.gain.setValueAtTime(.0001,when);g.gain.exponentialRampToValueAtTime(.045,when+.008);g.gain.exponentialRampToValueAtTime(.0001,when+.12);n.connect(f);f.connect(g);g.connect(musicMaster);n.start(when);n.stop(when+.13);
+}
+function musicTick(){
+ if(!musicOn||!audioCtx)return;
+ const now=audioCtx.currentTime+.04,step=musicStep%maloukaMelody.length;
+ musicNote(maloukaMelody[step],now,.52);
+ if(musicStep%4===0||musicStep%4===2)softBendir(now);
+ musicStep++;musicTimer=setTimeout(musicTick,560);
+}
+function startMusic(){
+ try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();audioCtx.resume();musicMaster=audioCtx.createGain();musicMaster.gain.value=.48;musicMaster.connect(audioCtx.destination);musicOn=true;musicStep=0;musicTick();const b=$("music-toggle");b.textContent="Ⅱ إيقاف الموسيقى";b.setAttribute("aria-pressed","true");}catch(e){}
+}
+function stopMusic(){musicOn=false;if(musicTimer)clearTimeout(musicTimer);musicTimer=null;if(musicMaster&&audioCtx){const g=musicMaster;g.gain.setTargetAtTime(.0001,audioCtx.currentTime,.08);setTimeout(()=>{try{g.disconnect();}catch(e){}},500);}const b=$("music-toggle");if(b){b.textContent="▶ تشغيل الموسيقى";b.setAttribute("aria-pressed","false");}}
+$("music-toggle").addEventListener("click",()=>musicOn?stopMusic():startMusic());
 function playSfx(kind="tap"){
  try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();const now=audioCtx.currentTime;const notes=kind==="win"?[523,659,784,1046]:kind==="dress"?[440,554,659]:[330,440];notes.forEach((hz,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type="sine";o.frequency.value=hz;g.gain.setValueAtTime(.0001,now+i*.075);g.gain.exponentialRampToValueAtTime(.075,now+i*.075+.018);g.gain.exponentialRampToValueAtTime(.0001,now+i*.075+.22);o.connect(g);g.connect(audioCtx.destination);o.start(now+i*.075);o.stop(now+i*.075+.24);});}catch(e){}
 }
