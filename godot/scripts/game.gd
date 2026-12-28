@@ -293,47 +293,134 @@ func _update_camera(delta: float) -> void:
 
 func _build_interface() -> void:
  var layer := CanvasLayer.new()
+ layer.layer = 10
  add_child(layer)
+ var screen := get_viewport().get_visible_rect().size
+ var safe_margin := 24.0
+
+ # Mission card: compact, translucent game HUD.
  var panel := PanelContainer.new()
- panel.position = Vector2(22,18)
- panel.custom_minimum_size = Vector2(390,104)
+ panel.position = Vector2(safe_margin,safe_margin)
+ panel.custom_minimum_size = Vector2(360,112)
+ var panel_style := StyleBoxFlat.new()
+ panel_style.bg_color = Color(0.035,0.075,0.085,0.82)
+ panel_style.border_color = Color(0.78,0.62,0.34,0.95)
+ panel_style.set_border_width_all(2)
+ panel_style.set_corner_radius_all(14)
+ panel_style.content_margin_left = 16
+ panel_style.content_margin_right = 16
+ panel_style.content_margin_top = 10
+ panel_style.content_margin_bottom = 10
+ panel.add_theme_stylebox_override("panel",panel_style)
  layer.add_child(panel)
  var column := VBoxContainer.new()
+ column.add_theme_constant_override("separation",5)
  panel.add_child(column)
  var title := Label.new()
- title.text = "MALOUKA | مغامرة التراث المغربي"
- title.add_theme_font_size_override("font_size",22)
+ title.text = "MALOUKA  •  رحلة في التراث"
+ title.add_theme_color_override("font_color",Color(0.98,0.83,0.55))
+ title.add_theme_font_size_override("font_size",20)
  column.add_child(title)
  mission_label = Label.new()
+ mission_label.add_theme_color_override("font_color",Color(1,1,1))
+ mission_label.add_theme_font_size_override("font_size",16)
  column.add_child(mission_label)
  progress_label = Label.new()
+ progress_label.add_theme_color_override("font_color",Color(0.68,0.88,0.82))
+ progress_label.add_theme_font_size_override("font_size",14)
  column.add_child(progress_label)
+
+ # Discovery notification panel.
+ var hint_panel := PanelContainer.new()
+ hint_panel.position = Vector2(safe_margin,142)
+ hint_panel.custom_minimum_size = Vector2(380,74)
+ var hint_style := StyleBoxFlat.new()
+ hint_style.bg_color = Color(0.035,0.075,0.085,0.72)
+ hint_style.border_color = Color(0.65,0.55,0.36,0.75)
+ hint_style.set_border_width_all(1)
+ hint_style.set_corner_radius_all(10)
+ hint_style.content_margin_left = 12
+ hint_style.content_margin_right = 12
+ hint_style.content_margin_top = 8
+ hint_style.content_margin_bottom = 8
+ hint_panel.add_theme_stylebox_override("panel",hint_style)
+ layer.add_child(hint_panel)
  hint_label = Label.new()
- hint_label.custom_minimum_size = Vector2(500,64)
- hint_label.add_theme_font_size_override("font_size",18)
- column.add_child(hint_label)
+ hint_label.custom_minimum_size = Vector2(350,58)
+ hint_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+ hint_label.add_theme_color_override("font_color",Color(1,0.97,0.88))
+ hint_label.add_theme_font_size_override("font_size",15)
+ hint_panel.add_child(hint_label)
+
+ # Mini-map style compass card (a real radar can be added after world navigation is built).
+ var map_panel := PanelContainer.new()
+ map_panel.position = Vector2(screen.x-154,safe_margin)
+ map_panel.custom_minimum_size = Vector2(130,130)
+ var map_style := StyleBoxFlat.new()
+ map_style.bg_color = Color(0.035,0.075,0.085,0.82)
+ map_style.border_color = Color(0.78,0.62,0.34,0.95)
+ map_style.set_border_width_all(2)
+ map_style.set_corner_radius_all(65)
+ map_panel.add_theme_stylebox_override("panel",map_style)
+ layer.add_child(map_panel)
+ var map_label := Label.new()
+ map_label.text = "N\n⌖\nالمدينة القديمة"
+ map_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ map_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+ map_label.add_theme_color_override("font_color",Color(0.98,0.83,0.55))
+ map_label.add_theme_font_size_override("font_size",14)
+ map_panel.add_child(map_label)
+
+ # Virtual joystick and action button.
  joystick_base = ColorRect.new()
- joystick_base.color = Color(0.08,0.12,0.14,0.48)
- joystick_base.size = Vector2(142,142)
- joystick_base.position = Vector2(34,get_viewport().get_visible_rect().size.y-180)
+ joystick_base.color = Color(0.06,0.10,0.12,0.42)
+ joystick_base.size = Vector2(150,150)
+ joystick_base.position = Vector2(34,screen.y-198)
  joystick_base.mouse_filter = Control.MOUSE_FILTER_IGNORE
  layer.add_child(joystick_base)
+ var ring := Panel.new()
+ ring.position = joystick_base.position
+ ring.size = joystick_base.size
+ var ring_style := StyleBoxFlat.new()
+ ring_style.bg_color = Color(0,0,0,0)
+ ring_style.border_color = Color(0.88,0.72,0.43,0.75)
+ ring_style.set_border_width_all(3)
+ ring_style.set_corner_radius_all(75)
+ ring.add_theme_stylebox_override("panel",ring_style)
+ ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+ layer.add_child(ring)
  joystick_knob = ColorRect.new()
- joystick_knob.color = Color(0.88,0.72,0.43,0.85)
+ joystick_knob.color = Color(0.88,0.72,0.43,0.9)
  joystick_knob.size = Vector2(62,62)
- joystick_knob.position = joystick_base.position+Vector2(40,40)
+ joystick_knob.position = joystick_base.position+Vector2(44,44)
  joystick_knob.mouse_filter = Control.MOUSE_FILTER_IGNORE
  layer.add_child(joystick_knob)
  interact_button = Button.new()
  interact_button.text = "اكتشف"
- interact_button.position = Vector2(get_viewport().get_visible_rect().size.x-170,get_viewport().get_visible_rect().size.y-120)
- interact_button.size = Vector2(130,72)
+ interact_button.position = Vector2(screen.x-178,screen.y-126)
+ interact_button.size = Vector2(142,78)
  interact_button.add_theme_font_size_override("font_size",22)
+ var button_style := StyleBoxFlat.new()
+ button_style.bg_color = Color(0.13,0.36,0.34,0.94)
+ button_style.border_color = Color(0.98,0.79,0.42)
+ button_style.set_border_width_all(2)
+ button_style.set_corner_radius_all(18)
+ button_style.content_margin_left = 10
+ button_style.content_margin_right = 10
+ interact_button.add_theme_stylebox_override("normal",button_style)
+ var pressed_style := button_style.duplicate()
+ pressed_style.bg_color = Color(0.22,0.48,0.43,1)
+ interact_button.add_theme_stylebox_override("pressed",pressed_style)
+ interact_button.add_theme_color_override("font_color",Color(1,0.96,0.82))
  interact_button.pressed.connect(_interact)
  layer.add_child(interact_button)
  var help := Label.new()
- help.text = "اسحب يساراً للحركة • اسحب يميناً لتدوير الكاميرا"
- help.position = Vector2(28,get_viewport().get_visible_rect().size.y-30)
+ help.text = "حرّك العصا للاستكشاف  •  اسحب الشاشة لتدوير الكاميرا"
+ help.position = Vector2(210,screen.y-42)
+ help.size = Vector2(max(260.0,screen.x-420.0),30)
+ help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+ help.add_theme_color_override("font_color",Color(1,1,1,0.78))
+ help.add_theme_font_size_override("font_size",13)
  layer.add_child(help)
 
 func _input(event: InputEvent) -> void:
