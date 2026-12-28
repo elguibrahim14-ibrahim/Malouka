@@ -26,9 +26,9 @@
 <script type="module">
 import * as THREE from "./three.module.js";
 window.THREE=THREE;
-const outfits=[["القفطان","👗",0],["التكشيطة","👘",0],["الجلابة","🥻",0],["القفطان المطرز","👗",0],["اللباس الصحراوي","🧕",0],["قفطان فاسي فاخر","👑",250],["تكشيطة مطرزة","💃",400],["ملحفة صحراوية","🧣",600]];
-const colors=["#a51f4b","#176b58","#244b91","#d8a83e","#762653","#eee1d2"];
-const colorNames=["أحمر","أخضر","أزرق","ذهبي","بنفسجي","عاجي"];
+const outfits=[["القفطان","👗",0],["التكشيطة","👘",0],["الجلابة","🥻",0],["القفطان المطرز","👗",0],["اللباس الصحراوي","🧕",0],["قفطان فاسي فاخر","👑",250],["تكشيطة مطرزة","💃",400],["ملحفة صحراوية","🧣",600],["قفطان مكناس الملكي","👑",750],["قفطان رِباطي","✨",850],["تكشيطة العروس","💍",950],["جلابة مطرزة","🪡",1050],["قفطان أمازيغي","ⵣ",1200],["ملحفة زرقاء","🌌",1350],["قفطان زمردي","💚",1500],["تكشيطة ذهبية","🌟",1650],["جلابة شتوية","🧥",1800],["قفطان أندلسي","🌺",2000],["لباس صحراوي فاخر","🏜️",2200],["قفطان ملكي أسود","🖤",2500]];
+const colors=["#a51f4b","#176b58","#244b91","#d8a83e","#762653","#eee1d2","#101820","#c45b32","#7c3f8c","#d96c9d","#5d8caa","#b5a642","#493323","#d9d0c4"];
+const colorNames=["أحمر","أخضر","أزرق","ذهبي","بنفسجي","عاجي","أسود ملكي","نحاسي","موف","وردي","أزرق سماوي","زيتوني","بني","فضي"];
 let level=1,points=0,gifts=0,chosen=0,color=0,accessory=0,hairstyle=0,hairColor=0,skinColor=0,ratingScore=0,done=false,unlocked=[0,1,2,3,4],screen="game",lastDaily="",lastContest="",occasion="wedding",savedLooks=[],zellijChoices=[];
 const $=id=>document.getElementById(id);
 function saveProgress(){try{localStorage.setItem("malouka-progress",JSON.stringify({level,points,gifts,chosen,color,accessory,hairstyle,hairColor,skinColor,ratingScore,unlocked,done,screen,lastDaily,lastContest,occasion,savedLooks}));}catch(e){}}
