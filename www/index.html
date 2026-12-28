@@ -31,7 +31,6 @@ import * as THREE from "./three.module.js";
 window.THREE=THREE;
 const outfits=[["القفطان","👗",0],["التكشيطة","👘",0],["الجلابة","🥻",0],["القفطان المطرز","👗",0],["اللباس الصحراوي","🧕",0],["قفطان فاسي فاخر","👑",250],["تكشيطة مطرزة","💃",400],["ملحفة صحراوية","🧣",600],["قفطان مكناس الملكي","👑",750],["قفطان رِباطي","✨",850],["تكشيطة العروس","💍",950],["جلابة مطرزة","🪡",1050],["قفطان أمازيغي","ⵣ",1200],["ملحفة زرقاء","🌌",1350],["قفطان زمردي","💚",1500],["تكشيطة ذهبية","🌟",1650],["جلابة شتوية","🧥",1800],["قفطان أندلسي","🌺",2000],["لباس صحراوي فاخر","🏜️",2200],["قفطان ملكي أسود","🖤",2500]];
 const boysOutfits=[["جلابة الأولاد","🧥",0],["جابادور مغربي","👕",0],["قندورة تقليدية","🥻",0],["جلابة مطرزة للصغار","✨",180],["بدلة مغربية للمناسبات","🎩",300],["لباس أمازيغي للأطفال","ⵣ",450],["لباس صحراوي للصغار","🏜️",600],["جلابة شتوية للصبيان","🧣",750]];
-let avatarGender="girl";
 const currentOutfits=()=>avatarGender==="boy"?boysOutfits:outfits;
 const colors=["#a51f4b","#176b58","#244b91","#d8a83e","#762653","#eee1d2","#101820","#c45b32","#7c3f8c","#d96c9d","#5d8caa","#b5a642","#493323","#d9d0c4"];
 const colorNames=["أحمر","أخضر","أزرق","ذهبي","بنفسجي","عاجي","أسود ملكي","نحاسي","موف","وردي","أزرق سماوي","زيتوني","بني","فضي"];
@@ -204,7 +203,7 @@ function init3D(){
  for(let j=0;j<12;j++){const bead=sphere(hemDecor,Math.sin(j*Math.PI/6)*.72,-1.72,.05+Math.cos(j*Math.PI/6)*.18,.035,.045,.025,gold);bead.rotation.z=j*Math.PI/6;}
 
  const earrings=[];for(const x of [-.39,.39]){const e=new THREE.Mesh(new THREE.TorusGeometry(.07,.018,8,20),gold);e.position.set(x,1.29,.08);torso.add(e);earrings.push(e);}
- avatarParts={skin:skinMat,hair:hairMat,gown,dress:dressMat,belt,frontTrim,embroidery,crown,scarf,earrings,sleeveL,sleeveR,longHair,bun,braid1,braid2,torso,outerLayer,hood,saharaWrap,hemDecor};
+ avatarParts={skin:skinMat,hair:hairMat,hairCap,hairBack,gown,dress:dressMat,belt,frontTrim,embroidery,crown,scarf,earrings,sleeveL,sleeveR,longHair,bun,braid1,braid2,torso,outerLayer,hood,saharaWrap,hemDecor};
  // Gentle ornamental halo behind the model
  const halo=new THREE.Mesh(new THREE.TorusGeometry(1.55,.018,8,96),gold);halo.position.set(0,.2,-1.05);scene3d.add(halo);
  const resize=()=>{if(!host.clientWidth)return;camera3d.aspect=host.clientWidth/Math.max(1,host.clientHeight);camera3d.updateProjectionMatrix();renderer3d.setSize(host.clientWidth,host.clientHeight)};
@@ -242,7 +241,7 @@ u.sleeveL.material.color.set(colors[color]);u.sleeveR.material.color.set(colors[
  if(u.torso){const k=ageGroup==="8-10"?.94:1;u.torso.scale.set(k,k,k);}
  // Keep the caftan modest: full-length skirt, covered shoulders and long sleeves.
  u.sleeveL.scale.y=1;u.sleeveR.scale.y=1;
- if(chosen===1){u.gown.scale.set(1.08,1,1.08);u.belt.scale.set(1.08,1,1.08);}
+ if(boy){u.gown.scale.set(.88,.88,.92);u.belt.visible=false;}else if(chosen===1){u.gown.scale.set(1.08,1,1.08);u.belt.scale.set(1.08,1,1.08);}
  else if(chosen===2){u.gown.scale.set(.94,1,1);u.belt.visible=false;}
  else {u.gown.scale.set(1,1,1);u.belt.scale.set(1,1,1);}
  if(u.scarf)u.scarf.visible=!boy&&accessory===3;
