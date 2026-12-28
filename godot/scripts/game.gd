@@ -589,9 +589,9 @@ func _build_interface() -> void:
  column.add_theme_constant_override("separation",5)
  panel.add_child(column)
  var title := Label.new()
- title.text = "MALOUKA  •  رحلة في التراث"
+ title.text = "✦ MALOUKA.MR ✦\nرحلة في التراث المغربي"
  title.add_theme_color_override("font_color",Color(0.98,0.83,0.55))
- title.add_theme_font_size_override("font_size",20)
+ title.add_theme_font_size_override("font_size",22)
  column.add_child(title)
  mission_label = Label.new()
  mission_label.add_theme_color_override("font_color",Color(1,1,1))
