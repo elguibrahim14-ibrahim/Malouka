@@ -219,30 +219,73 @@ func _build_player() -> void:
  player.position = Vector3(0,0.2,8)
  add_child(player)
  var robe := StandardMaterial3D.new()
- robe.albedo_color = Color(0.12,0.38,0.48)
+ robe.albedo_color = Color(0.10,0.34,0.42)
+ robe.roughness = 0.88
  var trim := StandardMaterial3D.new()
- trim.albedo_color = Color(0.88,0.67,0.34)
+ trim.albedo_color = Color(0.91,0.70,0.37)
+ trim.metallic = 0.22
+ trim.roughness = 0.42
  var skin := StandardMaterial3D.new()
  skin.albedo_color = Color(0.70,0.45,0.31)
- var torso := MeshInstance3D.new()
- var torso_mesh := CapsuleMesh.new()
- torso_mesh.radius = 0.39
- torso_mesh.height = 1.05
- torso.mesh = torso_mesh
- torso.position.y = 1.05
- torso.material_override = robe
- torso.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
- player.add_child(torso)
+ skin.roughness = 0.9
+ var dark := StandardMaterial3D.new()
+ dark.albedo_color = Color(0.12,0.075,0.055)
+ var shoe_mat := StandardMaterial3D.new()
+ shoe_mat.albedo_color = Color(0.30,0.12,0.07)
+ shoe_mat.roughness = 0.72
+
+ # Tailored djellaba silhouette with a wider hem and raised collar.
+ var robe_body := MeshInstance3D.new()
+ var robe_mesh := CylinderMesh.new()
+ robe_mesh.top_radius = 0.31
+ robe_mesh.bottom_radius = 0.52
+ robe_mesh.height = 1.35
+ robe_body.mesh = robe_mesh
+ robe_body.position.y = 0.91
+ robe_body.material_override = robe
+ robe_body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+ player.add_child(robe_body)
+ var collar := MeshInstance3D.new()
+ var collar_mesh := TorusMesh.new()
+ collar_mesh.inner_radius = 0.19
+ collar_mesh.outer_radius = 0.235
+ collar.mesh = collar_mesh
+ collar.position.y = 1.57
+ collar.rotation.x = PI/2.0
+ collar.material_override = trim
+ player.add_child(collar)
+
+ # Fine vertical embroidery and front fastening.
+ for side in [-1.0,1.0]:
+  var seam := MeshInstance3D.new()
+  var seam_mesh := CylinderMesh.new()
+  seam_mesh.top_radius = 0.018
+  seam_mesh.bottom_radius = 0.018
+  seam_mesh.height = 0.94
+  seam.mesh = seam_mesh
+  seam.position = Vector3(side*0.115,1.02,-0.302)
+  seam.material_override = trim
+  player.add_child(seam)
+ for i in range(4):
+  var button := MeshInstance3D.new()
+  var button_mesh := SphereMesh.new()
+  button_mesh.radius = 0.035
+  button.mesh = button_mesh
+  button.position = Vector3(0,1.43-float(i)*0.16,-0.325)
+  button.material_override = trim
+  player.add_child(button)
+
  var belt := MeshInstance3D.new()
  var belt_mesh := CylinderMesh.new()
- belt_mesh.top_radius = 0.395
- belt_mesh.bottom_radius = 0.395
- belt_mesh.height = 0.09
+ belt_mesh.top_radius = 0.405
+ belt_mesh.bottom_radius = 0.405
+ belt_mesh.height = 0.10
  belt.mesh = belt_mesh
- belt.position.y = 0.88
+ belt.position.y = 0.80
  belt.material_override = trim
- belt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
  player.add_child(belt)
+
+ # Head, hair, cap and simple readable facial features.
  var head := MeshInstance3D.new()
  var head_mesh := SphereMesh.new()
  head_mesh.radius = 0.29
@@ -252,10 +295,47 @@ func _build_player() -> void:
  head.material_override = skin
  head.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
  player.add_child(head)
- left_arm = _make_limb("Left sleeve",Vector3(-0.43,1.40,0),0.14,0.72,robe)
- right_arm = _make_limb("Right sleeve",Vector3(0.43,1.40,0),0.14,0.72,robe)
+ var hair := MeshInstance3D.new()
+ var hair_mesh := SphereMesh.new()
+ hair_mesh.radius = 0.295
+ hair_mesh.height = 0.34
+ hair.mesh = hair_mesh
+ hair.position = Vector3(0,2.00,0.015)
+ hair.material_override = dark
+ player.add_child(hair)
+ var cap := MeshInstance3D.new()
+ var cap_mesh := CylinderMesh.new()
+ cap_mesh.top_radius = 0.22
+ cap_mesh.bottom_radius = 0.25
+ cap_mesh.height = 0.16
+ cap.mesh = cap_mesh
+ cap.position.y = 2.13
+ cap.material_override = trim
+ player.add_child(cap)
+ for side in [-1.0,1.0]:
+  var eye := MeshInstance3D.new()
+  var eye_mesh := SphereMesh.new()
+  eye_mesh.radius = 0.035
+  eye.mesh = eye_mesh
+  eye.position = Vector3(side*0.105,1.87,-0.255)
+  eye.material_override = dark
+  player.add_child(eye)
+
+ left_arm = _make_limb("Left djellaba sleeve",Vector3(-0.43,1.40,0),0.16,0.72,robe)
+ right_arm = _make_limb("Right djellaba sleeve",Vector3(0.43,1.40,0),0.16,0.72,robe)
  left_leg = _make_limb("Left leg",Vector3(-0.19,0.42,0),0.15,0.72,skin)
  right_leg = _make_limb("Right leg",Vector3(0.19,0.42,0),0.15,0.72,skin)
+ for side in [-1.0,1.0]:
+  var shoe := MeshInstance3D.new()
+  var shoe_mesh := SphereMesh.new()
+  shoe_mesh.radius = 0.19
+  shoe_mesh.height = 0.16
+  shoe.mesh = shoe_mesh
+  shoe.position = Vector3(side*0.19,0.12,-0.10)
+  shoe.scale = Vector3(1.0,0.7,1.45)
+  shoe.material_override = shoe_mat
+  player.add_child(shoe)
+
  var collision := CollisionShape3D.new()
  var capsule := CapsuleShape3D.new()
  capsule.radius = 0.38
