@@ -51,6 +51,9 @@ jobs:
           chmod +x "$GODOT_BIN"
           "$GODOT_BIN" --headless --editor --path godot --import --quit
 
+      - name: Configure signing path
+        run: sed -i "s|__DEBUG_KEYSTORE__|$RUNNER_TEMP/malouka-debug.keystore|" godot/export_presets.cfg
+
       - name: Export Android APK
         run: |
           GODOT_BIN=$(find "$HOME/godot" -maxdepth 1 -type f -name 'Godot_*' | head -n 1)
