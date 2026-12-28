@@ -73,7 +73,7 @@ func _physics_process(delta: float) -> void:
 
 func _build_world() -> void:
  world_root = Node3D.new()
- world_root.name = "MoroccanRiad"
+ world_root.name = "MoroccanGreenVillage"
  add_child(world_root)
  var env := WorldEnvironment.new()
  var environment := Environment.new()
@@ -81,31 +81,109 @@ func _build_world() -> void:
  environment.sky = Sky.new()
  environment.sky.sky_material = ProceduralSkyMaterial.new()
  environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
- environment.ambient_light_color = Color(0.72,0.78,0.84)
- environment.ambient_light_energy = 0.65
+ environment.ambient_light_color = Color(0.72,0.82,0.78)
+ environment.ambient_light_energy = 0.72
  environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
  env.environment = environment
  add_child(env)
  var sun := DirectionalLight3D.new()
- sun.rotation_degrees = Vector3(-48,-32,0)
- sun.light_energy = 1.25
+ sun.rotation_degrees = Vector3(-42,-28,0)
+ sun.light_energy = 1.35
  sun.shadow_enabled = true
  sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
- sun.directional_shadow_max_distance = 45.0
+ sun.directional_shadow_max_distance = 75.0
  sun.shadow_bias = 0.035
  sun.shadow_normal_bias = 1.6
  sun.shadow_blur = 2.0
  add_child(sun)
- _make_box("Courtyard floor",Vector3(0,-0.3,0),Vector3(26,0.6,26),Color(0.72,0.59,0.42),true)
- _make_box("North riad wall",Vector3(0,3,-13),Vector3(26,6,0.7),Color(0.82,0.72,0.57),true)
- _make_box("South riad wall",Vector3(0,3,13),Vector3(26,6,0.7),Color(0.77,0.65,0.50),true)
- _make_box("East riad wall",Vector3(13,3,0),Vector3(0.7,6,26),Color(0.84,0.72,0.56),true)
- _make_box("West riad wall",Vector3(-13,3,0),Vector3(0.7,6,26),Color(0.79,0.67,0.52),true)
- _build_archway(Vector3(0,0,-12.55))
+
+ # Open green landscape, village path and distant Moroccan homes.
+ _make_box("Green valley ground",Vector3(0,-0.45,0),Vector3(110,0.8,110),Color(0.25,0.43,0.25),true)
+ _make_box("Village stone path",Vector3(0,0.02,2),Vector3(5,0.12,82),Color(0.68,0.57,0.42))
+ _make_box("Crossing path",Vector3(0,0.025,-12),Vector3(52,0.13,4),Color(0.68,0.57,0.42))
+ for i in range(12):
+  var z := -38.0+float(i)*7.0
+  _make_box("Path paving stone",Vector3(0,0.11,z),Vector3(4.6,0.035,0.16),Color(0.78,0.68,0.53))
+ for p in [Vector3(-34,0,-30),Vector3(-25,0,-4),Vector3(-35,0,24),Vector3(34,0,-28),Vector3(27,0,2),Vector3(36,0,27),Vector3(-12,0,-43),Vector3(15,0,-44)]:
+  _build_house(p)
+ for p in [Vector3(-20,0,-28),Vector3(-25,0,12),Vector3(-17,0,32),Vector3(20,0,-32),Vector3(25,0,15),Vector3(17,0,34),Vector3(-7,0,-35),Vector3(8,0,-37),Vector3(-8,0,30),Vector3(10,0,26)]:
+  _build_tree(p)
  _build_fountain()
  _build_gallery()
  _build_plants()
  _build_lanterns()
+ _build_village_people()
+
+func _build_house(pos: Vector3) -> void:
+ var wall_mat := Color(0.82,0.70,0.53)
+ var house := _make_box("Traditional Moroccan home",pos+Vector3(0,2.0,0),Vector3(9,4.0,7),wall_mat,true)
+ _make_box("Terrace roof",pos+Vector3(0,4.12,0),Vector3(9.5,0.28,7.5),Color(0.67,0.49,0.32))
+ _make_box("Wooden door",pos+Vector3(0,1.25,-3.56),Vector3(1.45,2.5,0.12),Color(0.28,0.16,0.09))
+ for x in [-2.5,2.5]:
+  var window := _make_box("Green carved window",pos+Vector3(x,2.3,-3.58),Vector3(1.1,1.25,0.12),Color(0.15,0.32,0.29))
+  _make_box("Window lintel",pos+Vector3(x,3.0,-3.68),Vector3(1.45,0.16,0.18),Color(0.18,0.38,0.35))
+ var parapet := _make_box("Roof parapet",pos+Vector3(0,4.45,3.25),Vector3(9.3,0.55,0.28),Color(0.73,0.59,0.42))
+ parapet.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+
+func _build_tree(pos: Vector3) -> void:
+ var trunk := _make_cylinder("Olive tree trunk",pos+Vector3(0,1.1,0),0.22,2.2,Color(0.30,0.19,0.11))
+ var crown := MeshInstance3D.new()
+ var crown_mesh := SphereMesh.new()
+ crown_mesh.radius = 1.45
+ crown_mesh.height = 2.5
+ crown.mesh = crown_mesh
+ crown.position = pos+Vector3(0,2.65,0)
+ var leaves := StandardMaterial3D.new()
+ leaves.albedo_color = Color(0.16,0.34,0.18)
+ leaves.roughness = 0.92
+ crown.material_override = leaves
+ crown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
+ world_root.add_child(crown)
+
+func _build_village_people() -> void:
+ var positions := [Vector3(-5,0,-7),Vector3(5,0,-16),Vector3(-7,0,15)]
+ var colors := [Color(0.55,0.16,0.28),Color(0.16,0.34,0.48),Color(0.72,0.48,0.16)]
+ var names := ["لالة فاطمة","المعلمة نزهة","السي مصطفى"]
+ var talks := [
+  "مرحبا بك في القرية المغربية! ساعديني في اكتشاف جمال اللباس التقليدي النسائي.",
+  "في هذه الرحلة ستتعرفين على القفطان والتكشيطة والحلي والتطريز المغربي.",
+  "ومن بعد، سنكتشف الجلباب الرجالي والبلغة وفنون الصناعة التقليدية."
+ ]
+ for i in range(positions.size()):
+  var root := Node3D.new()
+  root.name = "VillageCharacter_"+str(i)
+  root.position = positions[i]
+  world_root.add_child(root)
+  var fabric := StandardMaterial3D.new()
+  fabric.albedo_color = colors[i]
+  var body := MeshInstance3D.new()
+  var body_mesh := CylinderMesh.new()
+  body_mesh.top_radius = 0.30
+  body_mesh.bottom_radius = 0.48
+  body_mesh.height = 1.25
+  body.mesh = body_mesh
+  body.position.y = 0.85
+  body.material_override = fabric
+  root.add_child(body)
+  var head := MeshInstance3D.new()
+  var head_mesh := SphereMesh.new()
+  head_mesh.radius = 0.25
+  head.mesh = head_mesh
+  head.position.y = 1.65
+  var skin := StandardMaterial3D.new()
+  skin.albedo_color = Color(0.69,0.43,0.30)
+  head.material_override = skin
+  root.add_child(head)
+  var area := Area3D.new()
+  area.position.y = 1.0
+  var shape := CollisionShape3D.new()
+  var sphere := SphereShape3D.new()
+  sphere.radius = 2.6
+  shape.shape = sphere
+  area.add_child(shape)
+  area.set_meta("npc_name",names[i])
+  area.set_meta("npc_talk",talks[i])
+  world_root.add_child(area)
 
 func _make_box(label: String,pos: Vector3,size: Vector3,tint: Color,collision: bool=false) -> Node3D:
  var body: Node3D = StaticBody3D.new() if collision else MeshInstance3D.new()
