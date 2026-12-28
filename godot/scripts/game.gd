@@ -193,7 +193,29 @@ func _build_world() -> void:
  _build_lanterns()
  _build_village_people()
  _build_riad_details()
+ _build_real_riad_courtyard()
 
+
+func _build_riad_house(pos: Vector3) -> void:
+ var asset := load("res://assets/architecture/moroccan_riad_house.glb") as PackedScene
+ if asset == null:
+  _build_house(pos)
+  return
+ var instance := asset.instantiate() as Node3D
+ instance.name = "AuthenticMoroccanRiadHouse"
+ instance.position = pos
+ instance.scale = Vector3(5.5,5.5,5.5)
+ world_root.add_child(instance)
+
+func _build_real_riad_courtyard() -> void:
+ var asset := load("res://assets/architecture/moroccan_riad_courtyard.glb") as PackedScene
+ if asset == null:
+  return
+ var instance := asset.instantiate() as Node3D
+ instance.name = "AuthenticMoroccanRiadCourtyard"
+ instance.position = Vector3(0,0.02,-26)
+ instance.scale = Vector3(7.0,7.0,7.0)
+ world_root.add_child(instance)
 
 func _build_riad_details() -> void:
  # A more deliberate Moroccan riad courtyard: tiled forecourt, arcades,
