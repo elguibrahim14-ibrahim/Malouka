@@ -39,6 +39,7 @@ var quiz_buttons: Array[Button] = []
 var quiz_index := 0
 var quiz_score := 0
 var quiz_active := false
+var background_music: AudioStreamPlayer
 const CULTURE_QUIZ := [
  {"q":"ما اسم اللباس المغربي النسائي المعروف بتطريزه وحزامه؟","a":["القفطان","السلهام","الجابادور"],"correct":0,"why":"القفطان من أشهر الألبسة التقليدية المغربية."},
  {"q":"بماذا يتميز الزليج المغربي؟","a":["قطع خزفية هندسية","نسيج من الصوف","حفر على الخشب"],"correct":0,"why":"الزليج يتكون من قطع خزفية صغيرة تشكل زخارف هندسية."},
@@ -54,8 +55,45 @@ func _ready() -> void:
  _build_world()
  _build_player()
  _build_interface()
+ _start_original_music()
  _update_progress()
  _show_hint("استكشف الساحة واقترب من المعالم لاكتشاف التراث المغربي.")
+func _start_original_music() -> void:
+ # Original gentle Moroccan-inspired music, synthesized in-game.
+ var sample_rate := 22050
+ var beat_seconds := 0.62
+ var melody := [293.66,349.23,369.99,440.0,493.88,440.0,369.99,349.23,329.63,293.66,261.63,293.66,349.23,369.99,349.23,293.66]
+ var sample_count := int(sample_rate*beat_seconds*melody.size())
+ var wav := AudioStreamWAV.new()
+ wav.format = AudioStreamWAV.FORMAT_16_BITS
+ wav.mix_rate = sample_rate
+ wav.stereo = false
+ wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+ wav.loop_begin = 0
+ wav.loop_end = sample_count
+ var pcm := PackedByteArray()
+ pcm.resize(sample_count*2)
+ for i in range(sample_count):
+  var t := float(i)/sample_rate
+  var beat_position := fposmod(t,beat_seconds)
+  var beat_index := int(t/beat_seconds)%melody.size()
+  var note_frequency: float = melody[beat_index]
+  var pluck_envelope := exp(-beat_position*4.2)
+  var pluck := (sin(TAU*note_frequency*beat_position)+0.28*sin(TAU*note_frequency*2.0*beat_position))*pluck_envelope*0.105
+  var pad := sin(TAU*146.83*t)*0.035+sin(TAU*220.0*t)*0.025
+  var airy := sin(TAU*(note_frequency*0.5)*t)*0.018
+  var pulse_envelope := exp(-beat_position*8.0)
+  var soft_percussion := sin(TAU*72.0*beat_position)*pulse_envelope*0.012
+  var sample_value := clamp(pluck+pad+airy+soft_percussion,-0.85,0.85)
+  pcm.encode_s16(i*2,int(sample_value*30000.0))
+ wav.data = pcm
+ background_music = AudioStreamPlayer.new()
+ background_music.name = "OriginalMoroccanLullaby"
+ background_music.stream = wav
+ background_music.volume_db = -10.0
+ add_child(background_music)
+ background_music.play()
+
 
 func _process(delta: float) -> void:
  _update_camera(delta)
