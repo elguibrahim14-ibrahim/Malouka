@@ -23,8 +23,9 @@
 <section class="card hidden" id="puzzle"><h2>🧩 مراحل الزليج المغربي</h2><p id="zellij-instructions">ركّبي النقش باتباع الترتيب المطلوب.</p><div class="small" id="zellij-stage"></div><p class="small">اختاري قطعة من الأسفل، دوّريها إذا احتاجت، ثم اضغطي على الخانة المناسبة.</p><div id="zellij-board" class="tiles"></div><div class="small" id="zellij-progress">الخانات المكتملة: 0</div><div class="tiles" id="tiles"></div><button class="primary" id="rotate-piece">تدوير القطعة ↻</button><button class="primary" id="reset-zellij">إعادة المحاولة</button><button class="primary" id="solve">التحقق من النقش</button></section>
 <div class="footer">MALOUKA · لعبة الأزياء المغربية<br>✨ تقدمكِ محفوظ تلقائياً على هذا الجهاز</div>
 </main>
-<script src="three.min.js"></script>
-<script>
+<script type="module">
+import * as THREE from "./three.module.js";
+window.THREE=THREE;
 const outfits=[["القفطان","👗",0],["التكشيطة","👘",0],["الجلابة","🥻",0],["القفطان المطرز","👗",0],["اللباس الصحراوي","🧕",0],["قفطان فاسي فاخر","👑",250],["تكشيطة مطرزة","💃",400],["ملحفة صحراوية","🧣",600]];
 const colors=["#a51f4b","#176b58","#244b91","#d8a83e","#762653","#eee1d2"];
 const colorNames=["أحمر","أخضر","أزرق","ذهبي","بنفسجي","عاجي"];
