@@ -576,6 +576,42 @@ func _build_player() -> void:
   eye.position = Vector3(side*0.105,1.87,-0.255)
   eye.material_override = dark
   player.add_child(eye)
+ # Feminine Moroccan styling for Malouka: long side locks, earrings and mdamma.
+ for side in [-1.0,1.0]:
+  var lock := MeshInstance3D.new()
+  var lock_mesh := CylinderMesh.new()
+  lock_mesh.top_radius = 0.075
+  lock_mesh.bottom_radius = 0.095
+  lock_mesh.height = 0.62
+  lock.mesh = lock_mesh
+  lock.position = Vector3(side*0.255,1.70,0.015)
+  lock.material_override = dark
+  player.add_child(lock)
+  var earring := MeshInstance3D.new()
+  var earring_mesh := SphereMesh.new()
+  earring_mesh.radius = 0.055
+  earring.mesh = earring_mesh
+  earring.position = Vector3(side*0.285,1.72,-0.035)
+  earring.material_override = trim
+  player.add_child(earring)
+ var mdamma := MeshInstance3D.new()
+ var mdamma_mesh := SphereMesh.new()
+ mdamma_mesh.radius = 0.13
+ mdamma.mesh = mdamma_mesh
+ mdamma.scale = Vector3(1.0,0.72,0.45)
+ mdamma.position = Vector3(0,0.81,-0.405)
+ mdamma.material_override = trim
+ player.add_child(mdamma)
+ for side in [-1.0,1.0]:
+  var cuff := MeshInstance3D.new()
+  var cuff_mesh := TorusMesh.new()
+  cuff_mesh.inner_radius = 0.13
+  cuff_mesh.outer_radius = 0.17
+  cuff.mesh = cuff_mesh
+  cuff.position = Vector3(side*0.43,1.08,0)
+  cuff.rotation.y = PI/2.0
+  cuff.material_override = trim
+  player.add_child(cuff)
 
  left_arm = _make_limb("Left djellaba sleeve",Vector3(-0.43,1.40,0),0.16,0.72,robe)
  right_arm = _make_limb("Right djellaba sleeve",Vector3(0.43,1.40,0),0.16,0.72,robe)
