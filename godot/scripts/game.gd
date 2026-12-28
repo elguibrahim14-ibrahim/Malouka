@@ -176,6 +176,51 @@ func _build_world() -> void:
  _build_plants()
  _build_lanterns()
  _build_village_people()
+ _build_riad_details()
+
+
+func _build_riad_details() -> void:
+ # A more deliberate Moroccan riad courtyard: tiled forecourt, arcades,
+ # carved-looking column bands, planted corners and warm architectural lighting.
+ var tile_colors := [Color(0.10,0.35,0.39),Color(0.82,0.66,0.43),Color(0.18,0.28,0.39),Color(0.69,0.25,0.20)]
+ for row in range(9):
+  for col in range(9):
+   var x := -8.0+float(col)*2.0
+   var z := -8.0+float(row)*2.0
+   var tile := _make_box("Riad zellij floor tile",Vector3(x,0.105,z),Vector3(1.88,0.055,1.88),tile_colors[(row+col)%tile_colors.size()])
+   tile.rotation.y = 0.0
+ # Four arcaded corners frame the central courtyard.
+ for side in [-1.0,1.0]:
+  for depth in [-1.0,1.0]:
+   var x := side*10.8
+   var z := depth*10.8
+   _make_box("Riad arcade column",Vector3(x,2.05,z),Vector3(0.62,4.1,0.62),Color(0.80,0.68,0.52))
+   _make_cylinder("Column capital",Vector3(x,4.18,z),0.48,0.22,Color(0.16,0.38,0.38))
+   _make_cylinder("Column base",Vector3(x,0.28,z),0.48,0.28,Color(0.16,0.38,0.38))
+ # Decorative wall bands and small zellij medallions.
+ for z in [-12.0,12.0]:
+  _make_box("Zellij wall dado",Vector3(0,0.72,z),Vector3(23.0,0.42,0.16),Color(0.12,0.37,0.39))
+  for x in range(-10,11,2):
+   _make_box("Zellij wall motif",Vector3(float(x),1.35,z-0.10),Vector3(0.72,0.72,0.12),Color(0.18,0.31,0.43))
+ for x in [-12.0,12.0]:
+  _make_box("Riad side dado",Vector3(x,0.72,0),Vector3(0.16,0.42,23.0),Color(0.12,0.37,0.39))
+ # Flowering courtyard planters with layered foliage.
+ for p in [Vector3(-9,0,-9),Vector3(9,0,-9),Vector3(-9,0,9),Vector3(9,0,9)]:
+  _make_cylinder("Riad garden planter",p+Vector3(0,0.38,0),0.72,0.76,Color(0.55,0.25,0.16))
+  for k in range(9):
+   var a := TAU*float(k)/9.0
+   var leaf := _make_cylinder("Garden foliage",p+Vector3(cos(a)*0.35,1.05,sin(a)*0.35),0.075,1.25,Color(0.13,0.35,0.18))
+   leaf.rotation.z = cos(a)*0.55
+   leaf.rotation.x = sin(a)*0.55
+ # Gold-toned lanterns and warm light around the riad.
+ for p in [Vector3(-10,3.5,-5),Vector3(10,3.5,-5),Vector3(-10,3.5,5),Vector3(10,3.5,5)]:
+  _make_box("Riad brass lantern",p,Vector3(0.42,0.62,0.42),Color(0.77,0.46,0.14))
+  var glow := OmniLight3D.new()
+  glow.position = p+Vector3(0,-0.45,0)
+  glow.light_color = Color(1.0,0.66,0.34)
+  glow.light_energy = 0.42
+  glow.omni_range = 4.5
+  world_root.add_child(glow)
 
 func _build_house(pos: Vector3) -> void:
  var wall_mat := Color(0.82,0.70,0.53)
