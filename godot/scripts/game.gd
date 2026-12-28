@@ -26,6 +26,7 @@ var interact_button: Button
 var joystick_base: ColorRect
 var joystick_knob: ColorRect
 var nearby_object: Area3D
+var nearby_npc: Area3D
 var world_root: Node3D
 var left_leg: Node3D
 var right_leg: Node3D
@@ -623,19 +624,29 @@ func _update_joystick(pos: Vector2) -> void:
 
 func _find_nearby_object() -> void:
  nearby_object = null
+ nearby_npc = null
  var nearest := 999.0
  for child in world_root.get_children():
-  if child is Area3D and child.has_meta("heritage_data"):
+  if child is Area3D:
    var dist: float = player.global_position.distance_to(child.global_position)
    if dist < INTERACT_DISTANCE and dist < nearest:
-    nearest = dist
-    nearby_object = child
- interact_button.disabled = nearby_object == null
- interact_button.text = "اكتشف" if nearby_object == null else "اكتشف الآن"
+    if child.has_meta("heritage_data"):
+     nearest = dist
+     nearby_object = child
+     nearby_npc = null
+    elif child.has_meta("npc_talk"):
+     nearest = dist
+     nearby_npc = child
+     nearby_object = null
+ interact_button.disabled = nearby_object == null and nearby_npc == null
+ interact_button.text = "تحدثي" if nearby_npc != null else ("اكتشفي" if nearby_object != null else "تفاعل")
 
 func _interact() -> void:
+ if is_instance_valid(nearby_npc):
+  _show_hint(nearby_npc.get_meta("npc_name")+"\n"+nearby_npc.get_meta("npc_talk"))
+  return
  if not is_instance_valid(nearby_object):
-  _show_hint("اقترب من أحد المعالم الأربعة أولاً.")
+  _show_hint("اقتربي من إحدى الشخصيات أو المعالم للتفاعل.")
   return
  var data: Dictionary = nearby_object.get_meta("heritage_data")
  var item_id: String = data.id
