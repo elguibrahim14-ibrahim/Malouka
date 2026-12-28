@@ -53,6 +53,13 @@ jobs:
         run: |
           keytool -genkeypair -v -keystore "$RUNNER_TEMP/malouka-debug.keystore" -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
 
+      - name: Download real Moroccan CC0 3D environment assets
+        run: |
+          mkdir -p godot/assets/architecture
+          wget -q https://mint.gg/free-3d-models/download/moroccan-riad-house.glb -O godot/assets/architecture/moroccan_riad_house.glb
+          wget -q https://mint.gg/free-3d-models/download/moroccan-riad-courtyard.glb -O godot/assets/architecture/moroccan_riad_courtyard.glb
+          test -s godot/assets/architecture/moroccan_riad_house.glb
+          test -s godot/assets/architecture/moroccan_riad_courtyard.glb
       - name: Import project
         run: |
           GODOT_BIN=$(find "$HOME/godot" -maxdepth 1 -type f -name 'Godot_*' | head -n 1)
