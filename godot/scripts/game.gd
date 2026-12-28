@@ -146,8 +146,8 @@ func _build_village_people() -> void:
  var colors := [Color(0.55,0.16,0.28),Color(0.16,0.34,0.48),Color(0.72,0.48,0.16)]
  var names := ["لالة فاطمة","المعلمة نزهة","السي مصطفى"]
  var talks := [
-  "مرحبا بك في القرية المغربية! ساعديني في اكتشاف جمال اللباس التقليدي النسائي.",
-  "في هذه الرحلة ستتعرفين على القفطان والتكشيطة والحلي والتطريز المغربي.",
+  "مرحبا بك في القرية المغربية! مهمتك الأولى هي اكتشاف أسرار القفطان المغربي.",
+  "أنا المعلمة نزهة. اختاري الأقمشة والألوان وتعلمي كيف نصنع تكشيطة متناسقة.",
   "ومن بعد، سنكتشف الجلباب الرجالي والبلغة وفنون الصناعة التقليدية."
  ]
  for i in range(positions.size()):
@@ -157,26 +157,77 @@ func _build_village_people() -> void:
   world_root.add_child(root)
   var fabric := StandardMaterial3D.new()
   fabric.albedo_color = colors[i]
+  fabric.roughness = 0.82
+  var gold := StandardMaterial3D.new()
+  gold.albedo_color = Color(0.91,0.70,0.36)
+  gold.metallic = 0.18
+  var skin := StandardMaterial3D.new()
+  skin.albedo_color = Color(0.69,0.43,0.30)
   var body := MeshInstance3D.new()
   var body_mesh := CylinderMesh.new()
-  body_mesh.top_radius = 0.30
-  body_mesh.bottom_radius = 0.48
-  body_mesh.height = 1.25
+  body_mesh.top_radius = 0.27
+  body_mesh.bottom_radius = 0.52
+  body_mesh.height = 1.30
   body.mesh = body_mesh
-  body.position.y = 0.85
+  body.position.y = 0.86
   body.material_override = fabric
+  body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
   root.add_child(body)
+  var belt := MeshInstance3D.new()
+  var belt_mesh := CylinderMesh.new()
+  belt_mesh.top_radius = 0.34
+  belt_mesh.bottom_radius = 0.34
+  belt_mesh.height = 0.10
+  belt.mesh = belt_mesh
+  belt.position.y = 0.83
+  belt.material_override = gold
+  root.add_child(belt)
+  var hem := MeshInstance3D.new()
+  var hem_mesh := TorusMesh.new()
+  hem_mesh.inner_radius = 0.43
+  hem_mesh.outer_radius = 0.49
+  hem.mesh = hem_mesh
+  hem.position.y = 0.23
+  hem.material_override = gold
+  root.add_child(hem)
   var head := MeshInstance3D.new()
   var head_mesh := SphereMesh.new()
   head_mesh.radius = 0.25
   head.mesh = head_mesh
-  head.position.y = 1.65
-  var skin := StandardMaterial3D.new()
-  skin.albedo_color = Color(0.69,0.43,0.30)
+  head.position.y = 1.68
   head.material_override = skin
   root.add_child(head)
+  if i < 2:
+   # Female village characters wear a modest Moroccan-inspired head covering.
+   var scarf := MeshInstance3D.new()
+   var scarf_mesh := SphereMesh.new()
+   scarf_mesh.radius = 0.29
+   scarf_mesh.height = 0.48
+   scarf.mesh = scarf_mesh
+   scarf.position = Vector3(0,1.79,0.02)
+   scarf.material_override = fabric
+   root.add_child(scarf)
+   var front_trim := MeshInstance3D.new()
+   var trim_mesh := CylinderMesh.new()
+   trim_mesh.top_radius = 0.025
+   trim_mesh.bottom_radius = 0.025
+   trim_mesh.height = 0.66
+   front_trim.mesh = trim_mesh
+   front_trim.position = Vector3(0,1.05,-0.30)
+   front_trim.material_override = gold
+   root.add_child(front_trim)
+  else:
+   var cap := MeshInstance3D.new()
+   var cap_mesh := CylinderMesh.new()
+   cap_mesh.top_radius = 0.18
+   cap_mesh.bottom_radius = 0.22
+   cap_mesh.height = 0.14
+   cap.mesh = cap_mesh
+   cap.position.y = 1.91
+   cap.material_override = gold
+   root.add_child(cap)
   var area := Area3D.new()
-  area.position.y = 1.0
+  area.position = positions[i]+Vector3(0,1.0,0)
   var shape := CollisionShape3D.new()
   var sphere := SphereShape3D.new()
   sphere.radius = 2.6
