@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#7b245b"><title>MALOUKA - أزياء مغربية</title>
+<style>
+:root{--plum:#762653;--rose:#f5dce9;--gold:#d8a83e;--ink:#382438}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:linear-gradient(150deg,#fff5f8,#f4e8d9);color:var(--ink)}header{background:var(--plum);color:white;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 3px 12px #5b244533}header strong{font-size:23px;letter-spacing:2px}header span{font-size:13px}.wrap{max-width:850px;margin:auto;padding:16px}.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.pill{background:white;border:1px solid #ead5df;border-radius:30px;padding:8px 13px;font-weight:700}.card{background:#fff;border:1px solid #f0dce5;border-radius:22px;padding:15px;box-shadow:0 8px 25px #6b31500d;margin-top:14px}.stage{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:center}.dollbox{min-height:330px;border-radius:20px;background:radial-gradient(circle at 50% 30%,#fff 0,#f9e9f0 60%,#edd5e2 100%);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.doll{font-size:130px;filter:drop-shadow(0 7px 4px #9b637344)}.outfit{position:absolute;bottom:20px;font-size:72px}.controls h3{margin:4px 0 10px}.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.choice,button{border:0;border-radius:13px;padding:11px;background:#f8eaf1;color:var(--ink);font-weight:700;font-size:15px;cursor:pointer}.choice.active{outline:2px solid var(--plum);background:#f1d5e3}.swatches{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.swatch{width:34px;height:34px;border-radius:50%;border:3px solid white;box-shadow:0 0 0 1px #d9c5ce;cursor:pointer}.primary{background:var(--plum);color:white;width:100%;margin-top:12px}.gold{background:#f8edce}.small{font-size:12px;color:#806a78}.hidden{display:none}.reward{font-size:45px;text-align:center}.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:12px 0}.tile{aspect-ratio:1;border-radius:9px;background:#f2d9e7;border:2px solid white;font-size:23px}.tile.done{background:#e8c66f}.footer{text-align:center;padding:18px;color:#8b7481;font-size:12px}@media(max-width:560px){.stage{grid-template-columns:1fr}.dollbox{min-height:280px}.doll{font-size:115px}.outfit{font-size:64px}}
+</style></head>
+<body>
+<header><strong>MALOUKA</strong><span>رحلتكِ في عالم الأزياء المغربية ✨</span></header>
+<main class="wrap">
+<div class="top"><div class="pill" id="level">المستوى 1</div><div class="pill">⭐ <b id="points">0</b> نقطة</div><div class="pill">🎁 <b id="gifts">0</b> هدية</div></div>
+<section class="card" id="game">
+<h2 style="margin:2px 0 12px">نسّقي إطلالة مغربية رائعة</h2>
+<div class="stage"><div class="dollbox"><div class="doll">👸🏻</div><div class="outfit" id="outfit">👗</div></div>
+<div class="controls"><h3>اختاري الزي</h3><div class="choices" id="clothes"></div><h3 style="margin-top:16px">لون القفطان</h3><div class="swatches" id="colors"></div><div class="small" id="hint">اختاري الزي واللون لإكمال التحدي.</div><button class="primary" id="finish">اعتماد الإطلالة ✨</button></div></div>
+</section>
+<section class="card hidden" id="reward"><div class="reward">🎁</div><h2 style="text-align:center">أحسنتِ! ربحتِ هدية</h2><p style="text-align:center" id="gifttext"></p><button class="primary" id="next">الانتقال إلى المستوى التالي</button></section>
+<section class="card hidden" id="puzzle"><h2>🧩 لغز الزليج المغربي</h2><p>رتّبي قطع الزليج لتكملي النقش التقليدي.</p><div class="tiles" id="tiles"></div><button class="primary" id="solve">إكمال اللغز والحصول على مكافأة</button></section>
+<div class="footer">MALOUKA · لعبة الأزياء المغربية</div>
+</main>
+<script>
+const outfits=[["القفطان","👗"],["التكشيطة","👘"],["الجلابة","🥻"],["القفطان المطرز","👗"],["اللباس الصحراوي","🧕"]];
+const colors=["#a51f4b","#176b58","#244b91","#d8a83e","#762653","#eee1d2"];
+const colorNames=["أحمر","أخضر","أزرق","ذهبي","بنفسجي","عاجي"];
+let level=1,points=0,gifts=0,chosen=0,color=0,done=false;
+const $=id=>document.getElementById(id);
+function render(){ $("level").textContent="المستوى "+level;$("points").textContent=points;$("gifts").textContent=gifts;
+$("clothes").innerHTML=outfits.map((o,i)=>'<button class="choice '+(i===chosen?'active':'')+'" data-i="'+i+'">'+o[0]+'</button>').join('');
+document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{chosen=+b.dataset.i;render();});
+$("outfit").textContent=outfits[chosen][1];$("outfit").style.filter="drop-shadow(0 4px 4px "+colors[color]+")";
+$("colors").innerHTML=colors.map((c,i)=>'<button class="swatch" aria-label="'+colorNames[i]+'" style="background:'+c+';outline:'+(i===color?'2px solid #762653':'none')+'" data-i="'+i+'"></button>').join('');
+document.querySelectorAll(".swatch").forEach(b=>b.onclick=()=>{color=+b.dataset.i;render()});
+}
+$("finish").onclick=()=>{if(done)return;done=true;points+=100;gifts++;$("game").classList.add("hidden");$("reward").classList.remove("hidden");$("gifttext").textContent="حصلتِ على 100 نقطة وهدية: "+["تاج ذهبي 👑","حزام مجوهرات 💎","إكسسوار تقليدي ✨","حقيبة مطرزة 👜"][(level-1)%4];$("points").textContent=points;$("gifts").textContent=gifts;};
+$("next").onclick=()=>{level++;done=false;$("reward").classList.add("hidden");if(level%3===0){$("puzzle").classList.remove("hidden");makeTiles()}else{$("game").classList.remove("hidden");render()}$("level").textContent="المستوى "+level;};
+function makeTiles(){const symbols=["✦","❖","✧","✿","✥","✧","❖","✦"];$("tiles").innerHTML=symbols.map((s,i)=>'<button class="tile" data-i="'+i+'">'+s+'</button>').join('');document.querySelectorAll(".tile").forEach(b=>b.onclick=()=>b.classList.toggle("done"));}
+$("solve").onclick=()=>{$("puzzle").classList.add("hidden");points+=150;$("points").textContent=points;$("game").classList.remove("hidden");render();};
+render();
+</script></body></html>
