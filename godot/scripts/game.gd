@@ -1242,15 +1242,18 @@ func _show_quiz_question() -> void:
   return
  var item: Dictionary = _active_quiz()[(quiz_index+current_level-1)%_active_quiz().size()]
  quiz_label.text = "المستوى %d / %d  |  السؤال %d / %d\n%s\n%s" % [current_level,LEVELS.size(),quiz_index+1,_active_quiz().size(),LEVELS[current_level-1].name,item.q]
+ var answer_shift := (current_level+quiz_index)%quiz_buttons.size()
  for i in range(quiz_buttons.size()):
   quiz_buttons[i].visible = true
-  quiz_buttons[i].text = item.a[i]
+  quiz_buttons[i].text = item.a[(i+answer_shift)%quiz_buttons.size()]
 
 func _answer_quiz(answer: int) -> void:
  if not quiz_active or quiz_index >= _active_quiz().size():
   return
  var item: Dictionary = _active_quiz()[(quiz_index+current_level-1)%_active_quiz().size()]
- if answer == int(item.correct):
+ var answer_shift := (current_level+quiz_index)%quiz_buttons.size()
+ var correct_button := (int(item.correct)-answer_shift+quiz_buttons.size())%quiz_buttons.size()
+ if answer == correct_button:
   quiz_score += 1
   _play_ui_chime(true)
   _show_hint("إجابة صحيحة! "+item.why)
