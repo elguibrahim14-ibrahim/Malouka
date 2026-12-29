@@ -656,6 +656,53 @@ func _build_gallery() -> void:
     leg.position = Vector3(leg_x,0.62,0)
     leg.material_override = fabric
     mannequin.add_child(leg)
+  # Add recognizable garment details instead of a plain coloured capsule.
+  var belt_mesh := TorusMesh.new()
+  belt_mesh.inner_radius = 0.39
+  belt_mesh.outer_radius = 0.46
+  var belt := MeshInstance3D.new()
+  belt.name = "Traditional mdamma belt"
+  belt.mesh = belt_mesh
+  belt.position = Vector3(0,1.25,0)
+  belt.rotation.x = PI/2.0
+  belt.material_override = _gold_material()
+  mannequin.add_child(belt)
+  for sleeve_side in [-1.0,1.0]:
+   var sleeve := MeshInstance3D.new()
+   var sleeve_mesh := CapsuleMesh.new()
+   sleeve_mesh.radius = 0.17
+   sleeve_mesh.height = 1.02
+   sleeve.mesh = sleeve_mesh
+   sleeve.position = Vector3(sleeve_side*0.48,1.62,0)
+   sleeve.rotation.z = sleeve_side*0.30
+   sleeve.material_override = fabric
+   mannequin.add_child(sleeve)
+   var cuff := MeshInstance3D.new()
+   var cuff_mesh := TorusMesh.new()
+   cuff_mesh.inner_radius = 0.13
+   cuff_mesh.outer_radius = 0.17
+   cuff.mesh = cuff_mesh
+   cuff.position = Vector3(sleeve_side*0.57,1.18,0)
+   cuff.rotation.y = PI/2.0
+   cuff.material_override = _gold_material()
+   mannequin.add_child(cuff)
+  if i < 2:
+   var head_wrap := MeshInstance3D.new()
+   var wrap_mesh := SphereMesh.new()
+   wrap_mesh.radius = 0.32
+   wrap_mesh.height = 0.42
+   head_wrap.mesh = wrap_mesh
+   head_wrap.position = Vector3(0,2.55,0.04)
+   head_wrap.material_override = fabric
+   mannequin.add_child(head_wrap)
+   for side in [-1.0,1.0]:
+    var earring := MeshInstance3D.new()
+    var earring_mesh := SphereMesh.new()
+    earring_mesh.radius = 0.065
+    earring.mesh = earring_mesh
+    earring.position = Vector3(side*0.29,2.32,-0.02)
+    earring.material_override = _gold_material()
+    mannequin.add_child(earring)
   var trim := _make_box("Outfit embroidery detail",p+Vector3(0,2.25,0.43),Vector3(0.10,0.75,0.06),Color(0.93,0.72,0.36))
   var area := Area3D.new()
   area.name = "Outfit_"+str(data.id)
@@ -669,6 +716,13 @@ func _build_gallery() -> void:
   world_root.add_child(area)
   _make_cylinder("Golden discovery ring",p+Vector3(0,0.10,0),1.05,0.10,Color(0.91,0.67,0.29))
 
+
+func _gold_material() -> StandardMaterial3D:
+ var material := StandardMaterial3D.new()
+ material.albedo_color = Color(0.93,0.72,0.36)
+ material.metallic = 0.22
+ material.roughness = 0.38
+ return material
 
 func _build_plants() -> void:
  for p in [Vector3(-10,0,-10),Vector3(10,0,-10),Vector3(-10,0,10),Vector3(10,0,10)]:
