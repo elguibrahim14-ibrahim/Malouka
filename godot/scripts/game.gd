@@ -128,6 +128,7 @@ var quiz_label: Label
 var quiz_buttons: Array[Button] = []
 var quiz_index := 0
 var quiz_score := 0
+var answer_streak := 0
 var quiz_active := false
 var current_level := 1
 var level_passed := false
@@ -1214,6 +1215,7 @@ func _start_quiz() -> void:
   return
  quiz_index = 0
  quiz_score = 0
+ answer_streak = 0
  quiz_active = true
  level_passed = false
  move_vector = Vector2.ZERO
@@ -1262,11 +1264,20 @@ func _answer_quiz(answer: int) -> void:
  var correct_button := (int(item.correct)-answer_shift+quiz_buttons.size())%quiz_buttons.size()
  if answer == correct_button:
   quiz_score += 1
+  answer_streak += 1
   _play_ui_chime(true)
-  _show_hint("إجابة صحيحة! "+item.why)
+  if answer_streak >= 3:
+   discoveries += 1
+   answer_streak = 0
+   _save_progress()
+   _update_progress()
+   _show_hint("سلسلة رائعة! ثلاث إجابات صحيحة متتالية. ربحتِ نجمة تراثية إضافية! "+item.why)
+  else:
+   _show_hint("إجابة صحيحة! سلسلة الإجابات: %d/3. %s" % [answer_streak,item.why])
  else:
+  answer_streak = 0
   _play_ui_chime(false)
-  _show_hint("حاولي مرة أخرى في تحدٍ قادم. "+item.why)
+  _show_hint("انتهت السلسلة، لا بأس! تعلمي من التفسير وحاولي مجدداً. "+item.why)
  quiz_index += 1
  _show_quiz_question()
 
