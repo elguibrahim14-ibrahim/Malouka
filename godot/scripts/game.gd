@@ -228,8 +228,10 @@ func _cycle_accessory() -> void:
 
 func _save_look() -> void:
  stars += 1
+ if level <= 12:
+  level = mini(level+1,13)
  _save_game()
- _show_home()
+ _show_result("إطلالة رائعة! حفظتِ تصميمك وربحتِ نجمة. المستوى التالي مفتوح.")
 
 func _show_zellij() -> void:
  screen_name = "zellij"
@@ -259,8 +261,10 @@ func _show_zellij() -> void:
 func _zellij_answer(choice: String) -> void:
  if choice == "الأزرق":
   stars += 1
+  if level >= 13 and level <= 18:
+   level = mini(level+1,19)
   _save_game()
-  _show_result("أحسنتِ! لاحظتِ توازن الألوان.")
+  _show_result("أحسنتِ! لاحظتِ توازن الألوان وربحتِ نجمة. المرحلة التالية مفتوحة.")
  else:
   _show_result("حاولي مرة أخرى. ابحثي عن اللون الذي يوازن النمط.")
 
