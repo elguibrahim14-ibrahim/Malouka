@@ -1093,7 +1093,7 @@ func _start_quiz() -> void:
 
 func _show_quiz_question() -> void:
  if quiz_index >= CULTURE_QUIZ.size():
-  quiz_label.text = "انتهى التحدي! نتيجتك: %d من %d\\n%s" % [quiz_score,CULTURE_QUIZ.size(),"أحسنتِ يا بطلة التراث!" if quiz_score >= 3 else "تعلمي أكثر وحاولي من جديد!"]
+  quiz_label.text = "انتهى التحدي! نتيجتك: %d من %d\n%s" % [quiz_score,CULTURE_QUIZ.size(),"أحسنتِ يا بطلة التراث!" if quiz_score >= 3 else "تعلمي أكثر وحاولي من جديد!"]
   for button in quiz_buttons:
    button.visible = false
   var finish := Button.new()
@@ -1103,7 +1103,7 @@ func _show_quiz_question() -> void:
   quiz_panel.get_child(0).add_child(finish)
   return
  var item: Dictionary = CULTURE_QUIZ[quiz_index]
- quiz_label.text = "السؤال %d / %d\\n%s" % [quiz_index+1,CULTURE_QUIZ.size(),item.q]
+ quiz_label.text = "السؤال %d / %d\n%s" % [quiz_index+1,CULTURE_QUIZ.size(),item.q]
  for i in range(quiz_buttons.size()):
   quiz_buttons[i].visible = true
   quiz_buttons[i].text = item.a[i]
