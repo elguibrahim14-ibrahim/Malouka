@@ -379,7 +379,7 @@ func _build_world() -> void:
  _build_fountain()
  _build_gallery()
  _build_lanterns()
- _build_village_people()
+ _build_fashion_guide()
 
 
 func _build_riad_house(pos: Vector3) -> void:
@@ -472,102 +472,64 @@ func _build_tree(pos: Vector3) -> void:
  crown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
  world_root.add_child(crown)
 
-func _build_village_people() -> void:
- var positions := [Vector3(-5,0,-7),Vector3(5,0,-16),Vector3(-7,0,15)]
- var colors := [Color(0.55,0.16,0.28),Color(0.16,0.34,0.48),Color(0.72,0.48,0.16)]
- var names := ["لالة فاطمة","المعلمة نزهة","السي مصطفى"]
- var talks := [
-  "مرحباً بك في عالم مالوكا! ابدئي بمستوى القفطان والتكشيطة واكتشفي أسرار الأناقة المغربية.",
-  "أنا مرشدتك في الأزياء. اختاري الأقمشة والألوان وتعلمي تنسيق القفطان والتكشيطة.",
-  "بعدها ننتقل إلى الجلباب والجبادور، ثم الزليج وأسئلة الثقافة والتاريخ المغربي."
- ]
- for i in range(positions.size()):
-  var root := Node3D.new()
-  root.name = "VillageCharacter_"+str(i)
-  root.position = positions[i]
-  world_root.add_child(root)
-  village_npcs.append(root)
-  var fabric := StandardMaterial3D.new()
-  fabric.albedo_color = colors[i]
-  fabric.roughness = 0.82
-  var gold := StandardMaterial3D.new()
-  gold.albedo_color = Color(0.91,0.70,0.36)
-  gold.metallic = 0.18
-  var skin := StandardMaterial3D.new()
-  skin.albedo_color = Color(0.69,0.43,0.30)
-  var body := MeshInstance3D.new()
-  var body_mesh := CylinderMesh.new()
-  body_mesh.top_radius = 0.27
-  body_mesh.bottom_radius = 0.52
-  body_mesh.height = 1.30
-  body.mesh = body_mesh
-  body.position.y = 0.86
-  body.material_override = fabric
-  body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
-  root.add_child(body)
-  var belt := MeshInstance3D.new()
-  var belt_mesh := CylinderMesh.new()
-  belt_mesh.top_radius = 0.34
-  belt_mesh.bottom_radius = 0.34
-  belt_mesh.height = 0.10
-  belt.mesh = belt_mesh
-  belt.position.y = 0.83
-  belt.material_override = gold
-  root.add_child(belt)
-  var hem := MeshInstance3D.new()
-  var hem_mesh := TorusMesh.new()
-  hem_mesh.inner_radius = 0.43
-  hem_mesh.outer_radius = 0.49
-  hem.mesh = hem_mesh
-  hem.position.y = 0.23
-  hem.material_override = gold
-  root.add_child(hem)
-  var head := MeshInstance3D.new()
-  var head_mesh := SphereMesh.new()
-  head_mesh.radius = 0.25
-  head.mesh = head_mesh
-  head.position.y = 1.68
-  head.material_override = skin
-  root.add_child(head)
-  if i < 2:
-   # Female village characters wear a modest Moroccan-inspired head covering.
-   var scarf := MeshInstance3D.new()
-   var scarf_mesh := SphereMesh.new()
-   scarf_mesh.radius = 0.29
-   scarf_mesh.height = 0.48
-   scarf.mesh = scarf_mesh
-   scarf.position = Vector3(0,1.79,0.02)
-   scarf.material_override = fabric
-   root.add_child(scarf)
-   var front_trim := MeshInstance3D.new()
-   var trim_mesh := CylinderMesh.new()
-   trim_mesh.top_radius = 0.025
-   trim_mesh.bottom_radius = 0.025
-   trim_mesh.height = 0.66
-   front_trim.mesh = trim_mesh
-   front_trim.position = Vector3(0,1.05,-0.30)
-   front_trim.material_override = gold
-   root.add_child(front_trim)
-  else:
-   var cap := MeshInstance3D.new()
-   var cap_mesh := CylinderMesh.new()
-   cap_mesh.top_radius = 0.18
-   cap_mesh.bottom_radius = 0.22
-   cap_mesh.height = 0.14
-   cap.mesh = cap_mesh
-   cap.position.y = 1.91
-   cap.material_override = gold
-   root.add_child(cap)
-  var area := Area3D.new()
-  area.position = positions[i]+Vector3(0,1.0,0)
-  var shape := CollisionShape3D.new()
-  var sphere := SphereShape3D.new()
-  sphere.radius = 2.6
-  shape.shape = sphere
-  area.add_child(shape)
-  area.set_meta("npc_name",names[i])
-  area.set_meta("npc_talk",talks[i])
-  world_root.add_child(area)
+func _build_fashion_guide() -> void:
+ # One clearly identified guide inside the fashion atelier; no village crowd.
+ var root := Node3D.new()
+ root.name = "MoroccanFashionGuide"
+ root.position = Vector3(0,0,-5.0)
+ world_root.add_child(root)
+ village_npcs.append(root)
+ var fabric := StandardMaterial3D.new()
+ fabric.albedo_color = Color(0.10,0.38,0.43)
+ fabric.roughness = 0.78
+ var gold := StandardMaterial3D.new()
+ gold.albedo_color = Color(0.92,0.72,0.38)
+ gold.metallic = 0.18
+ var skin := StandardMaterial3D.new()
+ skin.albedo_color = Color(0.68,0.43,0.30)
+ var body := MeshInstance3D.new()
+ var body_mesh := CylinderMesh.new()
+ body_mesh.top_radius = 0.25
+ body_mesh.bottom_radius = 0.48
+ body_mesh.height = 1.35
+ body.mesh = body_mesh
+ body.position.y = 0.85
+ body.material_override = fabric
+ root.add_child(body)
+ var belt := MeshInstance3D.new()
+ var belt_mesh := TorusMesh.new()
+ belt_mesh.inner_radius = 0.34
+ belt_mesh.outer_radius = 0.40
+ belt.mesh = belt_mesh
+ belt.position.y = 0.82
+ belt.rotation.x = PI/2.0
+ belt.material_override = gold
+ root.add_child(belt)
+ var head := MeshInstance3D.new()
+ var head_mesh := SphereMesh.new()
+ head_mesh.radius = 0.25
+ head.mesh = head_mesh
+ head.position.y = 1.72
+ head.material_override = skin
+ root.add_child(head)
+ var scarf := MeshInstance3D.new()
+ var scarf_mesh := SphereMesh.new()
+ scarf_mesh.radius = 0.29
+ scarf_mesh.height = 0.48
+ scarf.mesh = scarf_mesh
+ scarf.position = Vector3(0,1.79,0.03)
+ scarf.material_override = fabric
+ root.add_child(scarf)
+ var area := Area3D.new()
+ area.position = Vector3(0,1.0,0)
+ var shape := CollisionShape3D.new()
+ var sphere := SphereShape3D.new()
+ sphere.radius = 2.8
+ shape.shape = sphere
+ area.add_child(shape)
+ area.set_meta("npc_name","مرشدة الأزياء")
+ area.set_meta("npc_talk","مرحباً بك في قاعة الأزياء المغربية. اكتشفي القفطان والتكشيطة، ثم اختبري معرفتك في الزليج والثقافة والتاريخ.")
+ world_root.add_child(area)
 
 
 func _animate_village_npcs(delta: float) -> void:
@@ -995,7 +957,7 @@ func _build_interface() -> void:
  map_panel.add_theme_stylebox_override("panel",map_style)
  layer.add_child(map_panel)
  var map_label := Label.new()
- map_label.text = "N\n⌖\nالمدينة القديمة"
+ map_label.text = "N\n✦\nقاعة الأزياء"
  map_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
  map_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
  map_label.add_theme_color_override("font_color",Color(0.98,0.83,0.55))
