@@ -4,7 +4,7 @@ config_version=5
 config/name="MALOUKA.MR"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
-config/description="A 3D Moroccan heritage adventure for children."
+config/description="A 2D Moroccan fashion, zellij puzzle and heritage quiz game for children."
 
 [display]
 window/size/viewport_width=1280
