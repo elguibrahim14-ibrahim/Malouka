@@ -215,10 +215,12 @@ func _toggle_music() -> void:
   music_button.text = "♫ الموسيقى: تعمل" if music_enabled else "♫ الموسيقى: متوقفة"
 
 func _start_original_music() -> void:
- # Original gentle Moroccan-inspired music, synthesized in-game.
+ # Original child-friendly Moroccan-inspired instrumental, synthesized in-game.
+ # Warm plucked-string tones, a gentle pulse and soft bell-like accents.
+ # No sampled recordings or copyrighted melodies are used.
  var sample_rate := 22050
- var beat_seconds := 0.62
- var melody := [293.66,349.23,369.99,440.0,493.88,440.0,369.99,349.23,329.63,293.66,261.63,293.66,349.23,369.99,349.23,293.66]
+ var beat_seconds := 0.68
+ var melody := [293.66,349.23,392.00,440.0,392.00,349.23,329.63,293.66,261.63,293.66,349.23,392.00,440.0,392.00,349.23,293.66]
  var sample_count := int(sample_rate*beat_seconds*melody.size())
  var wav := AudioStreamWAV.new()
  wav.format = AudioStreamWAV.FORMAT_16_BITS
@@ -234,19 +236,22 @@ func _start_original_music() -> void:
   var beat_position := fposmod(t,beat_seconds)
   var beat_index := int(t/beat_seconds)%melody.size()
   var note_frequency: float = melody[beat_index]
-  var pluck_envelope := exp(-beat_position*4.2)
-  var pluck := (sin(TAU*note_frequency*beat_position)+0.28*sin(TAU*note_frequency*2.0*beat_position))*pluck_envelope*0.105
-  var pad := sin(TAU*146.83*t)*0.035+sin(TAU*220.0*t)*0.025
-  var airy := sin(TAU*(note_frequency*0.5)*t)*0.018
-  var pulse_envelope := exp(-beat_position*8.0)
-  var soft_percussion := sin(TAU*72.0*beat_position)*pulse_envelope*0.012
-  var sample_value: float = clampf(pluck+pad+airy+soft_percussion,-0.85,0.85)
+  var pluck_envelope := exp(-beat_position*3.6)
+  var pluck := (sin(TAU*note_frequency*beat_position)+0.22*sin(TAU*note_frequency*2.0*beat_position))*pluck_envelope*0.085
+  var answering_note := sin(TAU*(note_frequency*1.5)*beat_position)*exp(-beat_position*5.0)*0.018
+  var warm_drone := sin(TAU*146.83*t)*0.022+sin(TAU*196.0*t)*0.018
+  var gentle_bass := sin(TAU*73.42*t)*0.014
+  var pulse_envelope := exp(-beat_position*9.0)
+  var soft_frame_drum := sin(TAU*68.0*beat_position)*pulse_envelope*0.008
+  var bell_position := fposmod(t,beat_seconds*4.0)
+  var soft_bell := sin(TAU*587.33*bell_position)*exp(-bell_position*5.5)*0.012
+  var sample_value: float = clampf(pluck+answering_note+warm_drone+gentle_bass+soft_frame_drum+soft_bell,-0.65,0.65)
   pcm.encode_s16(i*2,int(sample_value*30000.0))
  wav.data = pcm
  background_music = AudioStreamPlayer.new()
- background_music.name = "OriginalMoroccanLullaby"
+ background_music.name = "OriginalMoroccanChildFriendlyMusic"
  background_music.stream = wav
- background_music.volume_db = -10.0
+ background_music.volume_db = -13.0
  add_child(background_music)
  background_music.play()
 
