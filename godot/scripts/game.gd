@@ -570,35 +570,72 @@ func _build_fountain() -> void:
  _make_cylinder("Fountain crown",Vector3(0,1.85,0),0.65,0.18,Color(0.14,0.42,0.45))
 
 func _build_gallery() -> void:
- var positions := [Vector3(-8,0,-5),Vector3(8,0,-5),Vector3(-8,0,6),Vector3(8,0,6)]
+ var positions := [Vector3(-10,0,-15),Vector3(-10,0,-5),Vector3(10,0,5),Vector3(10,0,15)]
  for i in range(HERITAGE.size()):
   var data: Dictionary = HERITAGE[i]
   var p: Vector3 = positions[i]
-  _make_box("Display plinth",p+Vector3(0,0.55,0),Vector3(2.0,1.1,1.8),Color(0.18,0.32,0.32))
-  var artifact := MeshInstance3D.new()
-  artifact.name = "Artifact_"+str(data.id)
-  artifact.position = p+Vector3(0,1.65,0)
-  var mesh := SphereMesh.new()
-  mesh.radius = 0.65
-  mesh.height = 1.3
-  var mat := StandardMaterial3D.new()
-  mat.albedo_color = data.color
-  mat.metallic = 0.12
-  mat.roughness = 0.38
-  mesh.material = mat
-  artifact.mesh = mesh
-  world_root.add_child(artifact)
+  _make_box("Fashion display podium",p+Vector3(0,0.42,0),Vector3(2.8,0.84,2.8),Color(0.16,0.19,0.27))
+  _make_box("Brass podium trim",p+Vector3(0,0.87,0),Vector3(2.9,0.08,2.9),Color(0.83,0.60,0.28))
+  var fabric := StandardMaterial3D.new()
+  fabric.albedo_color = data.color
+  fabric.roughness = 0.76
+  fabric.metallic = 0.04
+  var mannequin := Node3D.new()
+  mannequin.name = "MoroccanOutfitMannequin_"+str(data.id)
+  mannequin.position = p+Vector3(0,1.0,0)
+  world_root.add_child(mannequin)
+  var torso := MeshInstance3D.new()
+  var torso_mesh := CapsuleMesh.new()
+  torso_mesh.radius = 0.42
+  torso_mesh.height = 1.55
+  torso.mesh = torso_mesh
+  torso.position = Vector3(0,1.45,0)
+  torso.material_override = fabric
+  mannequin.add_child(torso)
+  var head := MeshInstance3D.new()
+  var head_mesh := SphereMesh.new()
+  head_mesh.radius = 0.30
+  head_mesh.height = 0.60
+  head.mesh = head_mesh
+  head.position = Vector3(0,2.48,0)
+  var skin := StandardMaterial3D.new()
+  skin.albedo_color = Color(0.62,0.39,0.27)
+  head.material_override = skin
+  mannequin.add_child(head)
+  if i < 2:
+   var flowing_skirt := MeshInstance3D.new()
+   var skirt_mesh := CylinderMesh.new()
+   skirt_mesh.top_radius = 0.40
+   skirt_mesh.bottom_radius = 0.78
+   skirt_mesh.height = 1.35
+   flowing_skirt.mesh = skirt_mesh
+   flowing_skirt.position = Vector3(0,0.72,0)
+   flowing_skirt.material_override = fabric
+   mannequin.add_child(flowing_skirt)
+  else:
+   for leg_x in [-0.23,0.23]:
+    var leg := MeshInstance3D.new()
+    var leg_mesh := CylinderMesh.new()
+    leg_mesh.top_radius = 0.20
+    leg_mesh.bottom_radius = 0.18
+    leg_mesh.height = 1.25
+    leg.mesh = leg_mesh
+    leg.position = Vector3(leg_x,0.62,0)
+    leg.material_override = fabric
+    mannequin.add_child(leg)
+  var trim := _make_box("Outfit embroidery detail",p+Vector3(0,2.25,0.43),Vector3(0.10,0.75,0.06),Color(0.93,0.72,0.36))
   var area := Area3D.new()
-  area.name = "Heritage_"+str(data.id)
-  area.position = p+Vector3(0,1.5,0)
+  area.name = "Outfit_"+str(data.id)
+  area.position = p+Vector3(0,1.45,0)
   var shape := CollisionShape3D.new()
   var sphere := SphereShape3D.new()
-  sphere.radius = 2.5
+  sphere.radius = 2.7
   shape.shape = sphere
   area.add_child(shape)
   area.set_meta("heritage_data",data)
   world_root.add_child(area)
-  _make_cylinder("Discovery marker",p+Vector3(0,0.13,0),0.48,0.12,Color(0.88,0.66,0.27))
+  _make_cylinder("Golden discovery ring",p+Vector3(0,0.10,0),1.05,0.10,Color(0.91,0.67,0.29))
+
 
 func _build_plants() -> void:
  for p in [Vector3(-10,0,-10),Vector3(10,0,-10),Vector3(-10,0,10),Vector3(10,0,10)]:
