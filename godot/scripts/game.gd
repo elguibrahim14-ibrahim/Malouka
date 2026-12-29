@@ -123,7 +123,7 @@ func _ready() -> void:
  _show_brand_splash()
  _start_original_music()
  _update_progress()
- _show_hint("استكشف الساحة واقترب من المعالم لاكتشاف التراث المغربي.")
+ _show_hint("ابدئي بعروض القفطان والتكشيطة، ثم انتقلي إلى الأزياء الرجالية والزليج والتحديات الثقافية.")
 func _cycle_outfit() -> void:
  outfit_index = (outfit_index+1)%OUTFIT_COLORS.size()
  if is_instance_valid(player_robe_material):
@@ -248,48 +248,67 @@ func _physics_process(delta: float) -> void:
 
 func _build_world() -> void:
  world_root = Node3D.new()
- world_root.name = "MoroccanGreenVillage"
+ world_root.name = "MALOUKA_FashionAndHeritageWorld"
  add_child(world_root)
  var env := WorldEnvironment.new()
  var environment := Environment.new()
  environment.background_mode = Environment.BG_SKY
  environment.sky = Sky.new()
- environment.sky.sky_material = ProceduralSkyMaterial.new()
+ var sky_mat := ProceduralSkyMaterial.new()
+ sky_mat.sky_top_color = Color(0.035,0.055,0.12)
+ sky_mat.sky_horizon_color = Color(0.30,0.20,0.19)
+ sky_mat.ground_bottom_color = Color(0.035,0.045,0.065)
+ sky_mat.ground_horizon_color = Color(0.20,0.13,0.12)
+ environment.sky.sky_material = sky_mat
  environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
- environment.ambient_light_color = Color(0.72,0.82,0.78)
- environment.ambient_light_energy = 0.72
+ environment.ambient_light_color = Color(0.72,0.69,0.78)
+ environment.ambient_light_energy = 0.78
  environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
  env.environment = environment
  add_child(env)
  var sun := DirectionalLight3D.new()
- sun.rotation_degrees = Vector3(-42,-28,0)
- sun.light_energy = 1.35
+ sun.rotation_degrees = Vector3(-38,-24,0)
+ sun.light_energy = 1.15
  sun.shadow_enabled = true
  sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
- sun.directional_shadow_max_distance = 75.0
- sun.shadow_bias = 0.035
- sun.shadow_normal_bias = 1.6
- sun.shadow_blur = 2.0
+ sun.directional_shadow_max_distance = 65.0
+ sun.shadow_blur = 2.2
  add_child(sun)
 
- # Open green landscape, village path and distant Moroccan homes.
- _make_box("Warm stone village ground",Vector3(0,-0.45,0),Vector3(110,0.8,110),Color(0.48,0.39,0.28),true)
- _make_box("Main zellij stone avenue",Vector3(0,0.02,2),Vector3(7,0.16,82),Color(0.78,0.68,0.53))
- _make_box("Crossing zellij avenue",Vector3(0,0.025,-12),Vector3(52,0.16,6),Color(0.78,0.68,0.53))
- for i in range(12):
-  var z := -38.0+float(i)*7.0
-  _make_box("Path paving stone",Vector3(0,0.11,z),Vector3(4.6,0.035,0.16),Color(0.78,0.68,0.53))
- for p in [Vector3(-34,0,-30),Vector3(-25,0,-4),Vector3(-35,0,24),Vector3(34,0,-28),Vector3(27,0,2),Vector3(36,0,27),Vector3(-12,0,-43),Vector3(15,0,-44)]:
-  _build_riad_house(p)
- for p in [Vector3(-20,0,-28),Vector3(-25,0,12),Vector3(-17,0,32),Vector3(20,0,-32),Vector3(25,0,15),Vector3(17,0,34),Vector3(-7,0,-35),Vector3(8,0,-37),Vector3(-8,0,30),Vector3(10,0,26)]:
-  _build_tree(p)
+ # A premium Moroccan fashion atelier and exhibition runway, not a village.
+ _make_box("Atelier polished dark floor",Vector3(0,-0.48,0),Vector3(76,0.8,76),Color(0.075,0.085,0.12),true)
+ _make_box("Golden fashion runway",Vector3(0,0.02,-3),Vector3(8,0.18,48),Color(0.54,0.38,0.22))
+ _make_box("Runway center carpet",Vector3(0,0.13,-3),Vector3(5.8,0.06,46),Color(0.20,0.075,0.13))
+ for side in [-1.0,1.0]:
+  for z in [-21.0,-12.0,-3.0,6.0,15.0]:
+   _make_box("Runway brass edge light",Vector3(side*3.25,0.20,z),Vector3(0.10,0.10,0.8),Color(0.95,0.69,0.32))
+ # Tall gallery walls with repeating Moroccan geometric panels.
+ for side in [-1.0,1.0]:
+  _make_box("Atelier side gallery wall",Vector3(side*17.5,3.0,-2),Vector3(0.55,6.0,48),Color(0.16,0.19,0.27))
+  for z in range(-20,21,5):
+   var panel := _make_box("Zellij geometric wall panel",Vector3(side*17.15,3.0,float(z)),Vector3(0.18,2.5,3.4),Color(0.08,0.38,0.43))
+   panel.rotation.y = 0.0
+ # Fashion display platforms on both sides of the runway.
+ for i in range(4):
+  var z := -16.0+float(i)*9.0
+  _make_box("Caftan exhibition podium",Vector3(-10,0.55,z),Vector3(4.0,1.1,4.0),Color(0.20,0.24,0.32))
+  _make_box("Menswear exhibition podium",Vector3(10,0.55,z),Vector3(4.0,1.1,4.0),Color(0.20,0.24,0.32))
+ # Ceiling beams and theatrical spotlights.
+ for z in [-18.0,-6.0,6.0,18.0]:
+  _make_box("Atelier ceiling beam",Vector3(0,7.0,z),Vector3(36,0.35,0.45),Color(0.20,0.17,0.19))
+  for x in [-10.0,0.0,10.0]:
+   var spot := SpotLight3D.new()
+   spot.position = Vector3(x,6.6,z)
+   spot.rotation_degrees = Vector3(-90,0,0)
+   spot.light_color = Color(1.0,0.79,0.56)
+   spot.light_energy = 2.2
+   spot.spot_range = 16.0
+   spot.spot_angle = 38.0
+   world_root.add_child(spot)
  _build_fountain()
  _build_gallery()
- _build_plants()
  _build_lanterns()
  _build_village_people()
- _build_riad_details()
- _build_real_riad_courtyard()
 
 
 func _build_riad_house(pos: Vector3) -> void:
@@ -1068,7 +1087,7 @@ func _interact() -> void:
   _start_quiz()
   return
  if not is_instance_valid(nearby_object):
-  _show_hint("اقتربي من إحدى الشخصيات أو المعالم للتفاعل.")
+  _show_hint("اقتربي من منصة العرض أو مرشدة الأزياء للتفاعل.")
   return
  var data: Dictionary = nearby_object.get_meta("heritage_data")
  var item_id: String = data.id
@@ -1130,11 +1149,22 @@ func _close_quiz() -> void:
    child.queue_free()
  for button in quiz_buttons:
   button.visible = true
- _show_hint("يمكنك مواصلة استكشاف القرية ومراحل اللباس والزليج.")
+ _show_hint("واصلي مستويات الأزياء المغربية والزليج ثم اختبري معلوماتك في التاريخ والثقافة.")
 
 func _update_progress() -> void:
- progress_label.text = "الاكتشافات: %d / %d     النجوم: %d" % [discoveries,HERITAGE.size(),discoveries]
- mission_label.text = "اكتملت المهمة! أصبحت مستكشفاً صغيراً للتراث." if discoveries >= HERITAGE.size() else "المهمة: اكتشف المعالم المغربية الأربعة"
+ var level := 1
+ var level_name := "أزياء المرأة المغربية"
+ if discoveries >= 2:
+  level = 2
+  level_name = "الأزياء الرجالية"
+ if discoveries >= 3:
+  level = 3
+  level_name = "فن الزليج المغربي"
+ if discoveries >= HERITAGE.size():
+  level = 4
+  level_name = "تحدي الثقافة والتاريخ"
+ progress_label.text = "المستوى: %d / 4   النجوم: %d" % [level,discoveries]
+ mission_label.text = "المرحلة: "+level_name if discoveries < HERITAGE.size() else "أحسنت! افتحي تحدي الثقافة والتاريخ المغربي."
 
 func _show_hint(message: String) -> void:
  hint_label.text = message
