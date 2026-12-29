@@ -974,20 +974,24 @@ func _build_interface() -> void:
 func _input(event: InputEvent) -> void:
  if event is InputEventScreenTouch:
   if event.pressed:
-   if event.position.x < get_viewport().get_visible_rect().size.x*0.48:
+   # Only touches inside the joystick zone control movement; the music and
+   # outfit buttons at the bottom-left must remain independently tappable.
+   var joystick_zone := joystick_base.get_global_rect().grow(18.0)
+   if joystick_zone.has_point(event.position):
     joystick_active = true
     joystick_origin = joystick_base.position+joystick_base.size/2.0
     _update_joystick(event.position)
-   else:
+   elif event.position.x >= get_viewport().get_visible_rect().size.x*0.48:
     look_touch = event.index
   else:
-   if event.index == look_touch: look_touch = -1
-   if event.position.x < get_viewport().get_visible_rect().size.x*0.48:
+   if event.index == look_touch:
+    look_touch = -1
+   if joystick_active:
     joystick_active = false
     move_vector = Vector2.ZERO
-    joystick_knob.position = joystick_base.position+Vector2(40,40)
+    joystick_knob.position = joystick_base.position+Vector2(44,44)
  elif event is InputEventScreenDrag:
-  if joystick_active and event.position.x < get_viewport().get_visible_rect().size.x*0.48:
+  if joystick_active:
    _update_joystick(event.position)
   elif event.index == look_touch:
    yaw -= event.relative.x*0.008
