@@ -1175,6 +1175,9 @@ func _interact() -> void:
  _show_hint("اكتشاف جديد: "+data.name+"\n"+data.description+"\nأحسنت! حصلت على نجمة تراثية.")
 
 func _start_quiz() -> void:
+ if current_level > LEVELS.size():
+  _show_hint("تهانينا! أكملتِ المستويات الثلاثين كلها.")
+  return
  quiz_index = 0
  quiz_score = 0
  quiz_active = true
@@ -1193,14 +1196,13 @@ func _show_quiz_question() -> void:
    required = 7
   level_passed = quiz_score >= required
   if level_passed:
-   quiz_label.text = "نجحتي في المستوى %d!\\n%s\\nالنتيجة: %d/%d\\nالمستوى التالي مفتوح!" % [current_level,LEVELS[current_level-1].name,quiz_score,CULTURE_QUIZ.size()]
-   if current_level < LEVELS.size():
-    current_level += 1
+   quiz_label.text = "نجحتي في المستوى %d!\n%s\nالنتيجة: %d/%d\nالمستوى التالي مفتوح!" % [current_level,LEVELS[current_level-1].name,quiz_score,CULTURE_QUIZ.size()]
+   current_level += 1
    _save_progress()
    _update_progress()
    _play_ui_chime(true)
   else:
-   quiz_label.text = "باقي شوية!\\n%s\\nنتيجتك %d/%d والمطلوب %d. عاودي المحاولة لفتح المستوى." % [LEVELS[current_level-1].name,quiz_score,CULTURE_QUIZ.size(),required]
+   quiz_label.text = "باقي شوية!\n%s\nنتيجتك %d/%d والمطلوب %d. عاودي المحاولة لفتح المستوى." % [LEVELS[current_level-1].name,quiz_score,CULTURE_QUIZ.size(),required]
    _play_ui_chime(false)
   for button in quiz_buttons:
    button.visible = false
@@ -1211,7 +1213,7 @@ func _show_quiz_question() -> void:
   quiz_panel.get_child(0).add_child(finish)
   return
  var item: Dictionary = CULTURE_QUIZ[(quiz_index+current_level-1)%CULTURE_QUIZ.size()]
- quiz_label.text = "المستوى %d / %d  |  السؤال %d / %d\\n%s\\n%s" % [current_level,LEVELS.size(),quiz_index+1,CULTURE_QUIZ.size(),LEVELS[current_level-1].name,item.q]
+ quiz_label.text = "المستوى %d / %d  |  السؤال %d / %d\n%s\n%s" % [current_level,LEVELS.size(),quiz_index+1,CULTURE_QUIZ.size(),LEVELS[current_level-1].name,item.q]
  for i in range(quiz_buttons.size()):
   quiz_buttons[i].visible = true
   quiz_buttons[i].text = item.a[i]
@@ -1244,7 +1246,7 @@ func _update_progress() -> void:
  var shown_level := mini(current_level,LEVELS.size())
  var level_data: Dictionary = LEVELS[shown_level-1]
  progress_label.text = "المستوى: %d / %d   النجوم: %d" % [shown_level,LEVELS.size(),discoveries]
- mission_label.text = level_data.group+" — "+level_data.name+"\\n"+level_data.goal
+ mission_label.text = level_data.group+" — "+level_data.name+"\n"+level_data.goal
  if current_level > LEVELS.size():
   mission_label.text = "تهانينا! أكملتِ جميع مستويات مالوكا."
 
@@ -1263,4 +1265,4 @@ func _load_progress() -> void:
  if config.load(SAVE_PATH) == OK:
   collected = config.get_value("progress","collected",{})
   discoveries = config.get_value("progress","discoveries",0)
-  current_level = clampi(int(config.get_value("progress","current_level",1)),1,LEVELS.size())
+  current_level = clampi(int(config.get_value("progress","current_level",1)),1,LEVELS.size()+1)
