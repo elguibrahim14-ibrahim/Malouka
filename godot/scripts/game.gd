@@ -71,7 +71,7 @@ var move_vector := Vector2.ZERO
 var joystick_origin := Vector2.ZERO
 var joystick_active := false
 var look_touch := -1
-var yaw := PI
+var yaw := 0.0
 var pitch := -0.18
 var collected: Dictionary = {}
 var discoveries := 0
@@ -245,9 +245,9 @@ func _build_world() -> void:
  add_child(sun)
 
  # Open green landscape, village path and distant Moroccan homes.
- _make_box("Green valley ground",Vector3(0,-0.45,0),Vector3(110,0.8,110),Color(0.25,0.43,0.25),true)
- _make_box("Village stone path",Vector3(0,0.02,2),Vector3(5,0.12,82),Color(0.68,0.57,0.42))
- _make_box("Crossing path",Vector3(0,0.025,-12),Vector3(52,0.13,4),Color(0.68,0.57,0.42))
+ _make_box("Warm stone village ground",Vector3(0,-0.45,0),Vector3(110,0.8,110),Color(0.48,0.39,0.28),true)
+ _make_box("Main zellij stone avenue",Vector3(0,0.02,2),Vector3(7,0.16,82),Color(0.78,0.68,0.53))
+ _make_box("Crossing zellij avenue",Vector3(0,0.025,-12),Vector3(52,0.16,6),Color(0.78,0.68,0.53))
  for i in range(12):
   var z := -38.0+float(i)*7.0
   _make_box("Path paving stone",Vector3(0,0.11,z),Vector3(4.6,0.035,0.16),Color(0.78,0.68,0.53))
