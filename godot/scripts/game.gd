@@ -1232,8 +1232,11 @@ func _show_quiz_question() -> void:
    required = 7
   level_passed = quiz_score >= required
   if level_passed:
-   quiz_label.text = "نجحتي في المستوى %d!\n%s\nالنتيجة: %d/%d\nالمستوى التالي مفتوح!" % [current_level,LEVELS[current_level-1].name,quiz_score,_active_quiz().size()]
-   discoveries += 1
+   var earned_stars := 1
+   if quiz_score == _active_quiz().size():
+    earned_stars = 2
+   quiz_label.text = "نجحتي في المستوى %d!\n%s\nالنتيجة: %d/%d\nالنجوم المكتسبة: %d\nالمستوى التالي مفتوح!" % [current_level,LEVELS[current_level-1].name,quiz_score,_active_quiz().size(),earned_stars]
+   discoveries += earned_stars
    current_level += 1
    _save_progress()
    _update_progress()
