@@ -65,6 +65,40 @@ const HERITAGE := [
  {"id":"djellaba","name":"الجلباب المغربي","description":"الجلباب لباس مغربي معروف بقصته وغطائه للرأس، وتختلف تفاصيله حسب المناسبة والمنطقة.","color":Color(0.72,0.53,0.29)},
  {"id":"jabador","name":"الجبادور المغربي","description":"الجبادور لباس رجالي تقليدي يتكون عادة من قطع متناسقة ويزيّنه تطريز مغربي رفيع.","color":Color(0.18,0.32,0.49)}
 ]
+
+const LEVELS := [
+ {"name":"اختيار القفطان","goal":"اختاري القفطان المناسب للمناسبة","group":"الأزياء النسائية","difficulty":1},
+ {"name":"أسرار التكشيطة","goal":"ميّزي طبقات التكشيطة وتفاصيلها","group":"الأزياء النسائية","difficulty":1},
+ {"name":"فن الطرز المغربي","goal":"اكتشفي أنواع التطريز والزخارف","group":"الأزياء النسائية","difficulty":1},
+ {"name":"تنسيق المضمة والحلي","goal":"نسّقي الحزام والحلي مع اللباس","group":"الأزياء النسائية","difficulty":1},
+ {"name":"ألوان وأقمشة مغربية","goal":"اختاري القماش واللون المتناسقين","group":"الأزياء النسائية","difficulty":1},
+ {"name":"قفطان المناسبات","goal":"حضّري إطلالة مغربية للمناسبات","group":"الأزياء النسائية","difficulty":2},
+ {"name":"تفاصيل الخياطة","goal":"اكتشفي تفاصيل الصنعة والخياطة","group":"الأزياء النسائية","difficulty":2},
+ {"name":"تحدي المصممة","goal":"اجمعي عناصر إطلالة متكاملة","group":"الأزياء النسائية","difficulty":2},
+ {"name":"الجلباب المغربي","goal":"تعرفي على قصات الجلباب وتفاصيله","group":"الأزياء الرجالية","difficulty":2},
+ {"name":"الجبادور والبلغة","goal":"اختاري تنسيق اللباس الرجالي","group":"الأزياء الرجالية","difficulty":2},
+ {"name":"الطرز الرجالي","goal":"ميّزي الزخارف الرجالية التقليدية","group":"الأزياء الرجالية","difficulty":2},
+ {"name":"أناقة المناسبات","goal":"أكملي إطلالة رجالية مغربية","group":"الأزياء الرجالية","difficulty":2},
+ {"name":"مبادئ الزليج","goal":"تعرفي على القطع الهندسية","group":"فن الزليج","difficulty":2},
+ {"name":"النجمة الثمانية","goal":"ركّبي زخرفة النجمة الثمانية","group":"فن الزليج","difficulty":2},
+ {"name":"التناظر الهندسي","goal":"اكتشفي قواعد التناظر","group":"فن الزليج","difficulty":2},
+ {"name":"تركيب الألوان","goal":"اختاري ألواناً متناسقة للزليج","group":"فن الزليج","difficulty":3},
+ {"name":"ترتيب القطع","goal":"أكملي نمطاً هندسياً ناقصاً","group":"فن الزليج","difficulty":3},
+ {"name":"معلم الزليج","goal":"تجاوزي تحدي تركيب زخرفة مركبة","group":"فن الزليج","difficulty":3},
+ {"name":"مدن الصناعة التقليدية","goal":"اربطي الحرف بالمدن المغربية","group":"الثقافة المغربية","difficulty":3},
+ {"name":"تاريخ الدول المغربية","goal":"رتّبي محطات من تاريخ المغرب","group":"التاريخ المغربي","difficulty":3},
+ {"name":"شخصيات تاريخية","goal":"تعرفي على شخصيات مغربية بارزة","group":"التاريخ المغربي","difficulty":3},
+ {"name":"المعالم التاريخية","goal":"اكتشفي معالم المغرب التاريخية","group":"التاريخ المغربي","difficulty":3},
+ {"name":"العمارة المغربية","goal":"ميّزي عناصر العمارة المغربية","group":"الثقافة المغربية","difficulty":3},
+ {"name":"الموسيقى والتراث","goal":"تعرّفي على ألوان الموسيقى المغربية","group":"الثقافة المغربية","difficulty":3},
+ {"name":"العادات والمناسبات","goal":"اختبري معرفتك بالعادات المغربية","group":"الثقافة المغربية","difficulty":4},
+ {"name":"تحدي المدن المغربية","goal":"اربطي المدن بخصوصياتها الثقافية","group":"الثقافة المغربية","difficulty":4},
+ {"name":"رحلة عبر التاريخ","goal":"اجتازي أسئلة تاريخية متقدمة","group":"التاريخ المغربي","difficulty":4},
+ {"name":"خبيرة التراث","goal":"اجمعي معلومات الأزياء والزليج والتاريخ","group":"تحدي شامل","difficulty":4},
+ {"name":"الماستر المغربي","goal":"تجاوزي اختباراً مركباً وصعباً","group":"تحدي شامل","difficulty":5},
+ {"name":"أسطورة مالوكا","goal":"أكملي التحدي النهائي لتصبحي سفيرة التراث","group":"التحدي النهائي","difficulty":5}
+]
+
 var player: CharacterBody3D
 var camera: Camera3D
 var move_vector := Vector2.ZERO
@@ -95,6 +129,8 @@ var quiz_buttons: Array[Button] = []
 var quiz_index := 0
 var quiz_score := 0
 var quiz_active := false
+var current_level := 1
+var level_passed := false
 var background_music: AudioStreamPlayer
 var music_button: Button
 var music_enabled := true
@@ -1142,6 +1178,7 @@ func _start_quiz() -> void:
  quiz_index = 0
  quiz_score = 0
  quiz_active = true
+ level_passed = false
  move_vector = Vector2.ZERO
  joystick_active = false
  quiz_panel.visible = true
@@ -1149,17 +1186,32 @@ func _start_quiz() -> void:
 
 func _show_quiz_question() -> void:
  if quiz_index >= CULTURE_QUIZ.size():
-  quiz_label.text = "انتهى التحدي! نتيجتك: %d من %d\n%s" % [quiz_score,CULTURE_QUIZ.size(),"أحسنتِ يا بطلة التراث!" if quiz_score >= 3 else "تعلمي أكثر وحاولي من جديد!"]
+  var required := 3
+  if current_level > 10:
+   required = 5
+  if current_level > 20:
+   required = 7
+  level_passed = quiz_score >= required
+  if level_passed:
+   quiz_label.text = "نجحتي في المستوى %d!\\n%s\\nالنتيجة: %d/%d\\nالمستوى التالي مفتوح!" % [current_level,LEVELS[current_level-1].name,quiz_score,CULTURE_QUIZ.size()]
+   if current_level < LEVELS.size():
+    current_level += 1
+   _save_progress()
+   _update_progress()
+   _play_ui_chime(true)
+  else:
+   quiz_label.text = "باقي شوية!\\n%s\\nنتيجتك %d/%d والمطلوب %d. عاودي المحاولة لفتح المستوى." % [LEVELS[current_level-1].name,quiz_score,CULTURE_QUIZ.size(),required]
+   _play_ui_chime(false)
   for button in quiz_buttons:
    button.visible = false
   var finish := Button.new()
-  finish.text = "إنهاء التحدي"
+  finish.text = "متابعة"
   finish.custom_minimum_size = Vector2(0,48)
   finish.pressed.connect(_close_quiz)
   quiz_panel.get_child(0).add_child(finish)
   return
- var item: Dictionary = CULTURE_QUIZ[quiz_index]
- quiz_label.text = "السؤال %d / %d\n%s" % [quiz_index+1,CULTURE_QUIZ.size(),item.q]
+ var item: Dictionary = CULTURE_QUIZ[(quiz_index+current_level-1)%CULTURE_QUIZ.size()]
+ quiz_label.text = "المستوى %d / %d  |  السؤال %d / %d\\n%s\\n%s" % [current_level,LEVELS.size(),quiz_index+1,CULTURE_QUIZ.size(),LEVELS[current_level-1].name,item.q]
  for i in range(quiz_buttons.size()):
   quiz_buttons[i].visible = true
   quiz_buttons[i].text = item.a[i]
@@ -1167,7 +1219,7 @@ func _show_quiz_question() -> void:
 func _answer_quiz(answer: int) -> void:
  if not quiz_active or quiz_index >= CULTURE_QUIZ.size():
   return
- var item: Dictionary = CULTURE_QUIZ[quiz_index]
+ var item: Dictionary = CULTURE_QUIZ[(quiz_index+current_level-1)%CULTURE_QUIZ.size()]
  if answer == int(item.correct):
   quiz_score += 1
   _play_ui_chime(true)
@@ -1186,22 +1238,15 @@ func _close_quiz() -> void:
    child.queue_free()
  for button in quiz_buttons:
   button.visible = true
- _show_hint("واصلي مستويات الأزياء المغربية والزليج ثم اختبري معلوماتك في التاريخ والثقافة.")
+ _show_hint("المستوى التالي: " + (LEVELS[mini(current_level,LEVELS.size())-1].name) + "")
 
 func _update_progress() -> void:
- var level := 1
- var level_name := "أزياء المرأة المغربية"
- if discoveries >= 2:
-  level = 2
-  level_name = "الأزياء الرجالية"
- if discoveries >= 3:
-  level = 3
-  level_name = "فن الزليج المغربي"
- if discoveries >= HERITAGE.size():
-  level = 4
-  level_name = "تحدي الثقافة والتاريخ"
- progress_label.text = "المستوى: %d / 4   النجوم: %d" % [level,discoveries]
- mission_label.text = "المرحلة: "+level_name if discoveries < HERITAGE.size() else "أحسنت! افتحي تحدي الثقافة والتاريخ المغربي."
+ var shown_level := mini(current_level,LEVELS.size())
+ var level_data: Dictionary = LEVELS[shown_level-1]
+ progress_label.text = "المستوى: %d / %d   النجوم: %d" % [shown_level,LEVELS.size(),discoveries]
+ mission_label.text = level_data.group+" — "+level_data.name+"\\n"+level_data.goal
+ if current_level > LEVELS.size():
+  mission_label.text = "تهانينا! أكملتِ جميع مستويات مالوكا."
 
 func _show_hint(message: String) -> void:
  hint_label.text = message
@@ -1210,6 +1255,7 @@ func _save_progress() -> void:
  var config := ConfigFile.new()
  config.set_value("progress","collected",collected)
  config.set_value("progress","discoveries",discoveries)
+ config.set_value("progress","current_level",current_level)
  config.save(SAVE_PATH)
 
 func _load_progress() -> void:
@@ -1217,3 +1263,4 @@ func _load_progress() -> void:
  if config.load(SAVE_PATH) == OK:
   collected = config.get_value("progress","collected",{})
   discoveries = config.get_value("progress","discoveries",0)
+  current_level = clampi(int(config.get_value("progress","current_level",1)),1,LEVELS.size())
