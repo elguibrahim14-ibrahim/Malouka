@@ -187,6 +187,34 @@ func _start_original_music() -> void:
  background_music.play()
 
 
+func _play_ui_chime(success: bool = true) -> void:
+ # Short original synthesized feedback tones; no external recordings.
+ var sample_rate := 22050
+ var duration := 0.34 if success else 0.22
+ var sample_count := int(sample_rate*duration)
+ var wav := AudioStreamWAV.new()
+ wav.format = AudioStreamWAV.FORMAT_16_BITS
+ wav.mix_rate = sample_rate
+ wav.stereo = false
+ var pcm := PackedByteArray()
+ pcm.resize(sample_count*2)
+ for i in range(sample_count):
+  var t := float(i)/sample_rate
+  var envelope := exp(-t*(7.0 if success else 11.0))
+  var frequency := (660.0+220.0*clampf(t/0.20,0.0,1.0)) if success else 220.0
+  var tone := sin(TAU*frequency*t)*0.16
+  var overtone := sin(TAU*frequency*2.0*t)*0.035
+  var sample_value := clampf((tone+overtone)*envelope,-0.8,0.8)
+  pcm.encode_s16(i*2,int(sample_value*30000.0))
+ wav.data = pcm
+ var player_sound := AudioStreamPlayer.new()
+ player_sound.stream = wav
+ player_sound.volume_db = -7.0
+ add_child(player_sound)
+ player_sound.finished.connect(player_sound.queue_free)
+ player_sound.play()
+
+
 func _process(delta: float) -> void:
  _update_camera(delta)
  _find_nearby_object()
@@ -1048,6 +1076,7 @@ func _interact() -> void:
   _show_hint(data.name+"\n"+data.description)
   return
  collected[item_id] = true
+ _play_ui_chime(true)
  discoveries += 1
  _save_progress()
  _update_progress()
@@ -1085,8 +1114,10 @@ func _answer_quiz(answer: int) -> void:
  var item: Dictionary = CULTURE_QUIZ[quiz_index]
  if answer == int(item.correct):
   quiz_score += 1
+  _play_ui_chime(true)
   _show_hint("إجابة صحيحة! "+item.why)
  else:
+  _play_ui_chime(false)
   _show_hint("حاولي مرة أخرى في تحدٍ قادم. "+item.why)
  quiz_index += 1
  _show_quiz_question()
